@@ -62,6 +62,7 @@ The app needs **two virtual environments**, because MedCLIP's dependencies confl
 ```powershell
 python -m venv venv
 venv\Scripts\pip install -r requirements_main.txt
+venv\Scripts\pip install MAPIE==1.6.0 torchcp==1.2.1
 
 python -m venv venv_medclip
 venv_medclip\Scripts\pip install -r requirements_medclip.txt
