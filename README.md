@@ -72,10 +72,10 @@ Run the app:
 
 ```powershell
 venv\Scripts\python manage.py migrate
-venv\Scripts\python manage.py runserver
+venv\Scripts\python manage.py runserver 8001
 ```
 
-Then open http://localhost:8000.
+Then open http://localhost:8001. (Port 8001 avoids a clash with other apps that use the default port 8000.)
 
 Set the `DJANGO_SECRET_KEY` environment variable to your own key. Without it, the app falls back to an insecure placeholder that is only suitable for local development.
 
