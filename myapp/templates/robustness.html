@@ -1,0 +1,4346 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Corruption Robustness | MedVision AI{% endblock %}
+
+{% block page_title %}Corruption Robustness{% endblock %}
+
+{% block extra_css %}
+
+<style>
+
+    .robustness-hero {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(120deg,#071a2e,#164e63,#0f766e);
+        color: white;
+        padding: 40px;
+        border-radius: 23px;
+        min-height: 260px;
+        display: flex;
+        align-items: center;
+        margin-bottom: 28px;
+    }
+
+    .robustness-hero::before {
+        content: "";
+        position: absolute;
+        width: 300px;
+        height: 300px;
+        border: 1px solid #ffffff20;
+        border-radius: 50%;
+        right: -60px;
+        top: -80px;
+    }
+
+    .robustness-hero .hero-content {
+        position: relative;
+        z-index: 2;
+        max-width: 75%;
+    }
+
+    .hero-tag {
+        display: inline-block;
+        padding: 9px 16px;
+        background: #ffffff15;
+        border: 1px solid #ffffff30;
+        border-radius: 30px;
+        color: #99f6e4;
+        font-size: 11px;
+        letter-spacing: 1.5px;
+    }
+
+    .robustness-hero h1 {
+        font-size: clamp(28px,4vw,42px);
+        font-weight: 800;
+        letter-spacing: -1px;
+        margin: 18px 0;
+    }
+
+    .robustness-hero p {
+        font-size: 14px;
+        color: #cbd5e1;
+        line-height: 1.9;
+        max-width: 680px;
+    }
+
+    .robustness-hero .hero-icon {
+        position: absolute;
+        right: 45px;
+        font-size: 145px;
+        color: #99f6e4;
+        opacity: 0.6;
+        animation: floatLayers 4s ease-in-out infinite;
+    }
+
+    @keyframes floatLayers {
+        0%,100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-12px);
+        }
+    }
+
+    /* INFORMATION CARDS */
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(4,minmax(0,1fr));
+        gap: 20px;
+        margin-bottom: 28px;
+    }
+
+    .info-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 17px;
+        padding: 23px;
+        border-top: 4px solid var(--accent);
+        transition: 0.3s;
+    }
+
+    .info-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 25px #0f172a12;
+    }
+
+    .info-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 14px;
+        background: var(--soft);
+        color: var(--accent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 23px;
+        margin-bottom: 18px;
+    }
+
+    .info-card h2 {
+        font-size: 32px;
+        color: var(--accent);
+        margin-bottom: 10px;
+        font-weight: 800;
+    }
+
+    .info-card h4 {
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .info-card p {
+        font-size: 12px;
+        line-height: 1.8;
+        color: #64748b;
+    }
+
+    /* SHARED X-RAY WORKSPACE */
+
+    .robustness-workspace {
+        display: grid;
+        grid-template-columns: 1fr 1.2fr;
+        gap: 24px;
+        margin-bottom: 28px;
+    }
+
+    .robustness-workspace .card {
+        margin-bottom: 0;
+    }
+
+    .xray-viewer {
+        position: relative;
+        min-height: 340px;
+        background: radial-gradient(ellipse at center,#1e293b,#050b14);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 35px 25px;
+        overflow: hidden;
+    }
+
+    .xray-viewer img {
+        max-width: 100%;
+        max-height: 350px;
+        object-fit: contain;
+        border-radius: 7px;
+        cursor: zoom-in;
+    }
+
+    .viewer-label {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        background: #ffffff15;
+        color: #99f6e4;
+        padding: 7px 11px;
+        border-radius: 6px;
+        font-size: 10px;
+        letter-spacing: 1px;
+    }
+
+    .viewer-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 16px;
+    }
+
+    .image-filename {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: #f0fdfa;
+        border: 1px solid #99f6e4;
+        padding: 15px;
+        border-radius: 12px;
+        margin-top: 18px;
+        font-size: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .image-filename i {
+        font-size: 23px;
+        color: #0d9488;
+    }
+
+    .ready-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #ecfdf5;
+        color: #047857;
+        border: 1px solid #a7f3d0;
+        border-radius: 30px;
+        padding: 8px 14px;
+        font-size: 11px;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    .action-icon {
+        width: 75px;
+        height: 75px;
+        border-radius: 22px;
+        background: linear-gradient(135deg,#ccfbf1,#dbeafe);
+        color: #0d9488;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        margin-bottom: 20px;
+    }
+
+    .robustness-action h2 {
+        font-size: 25px;
+        margin-bottom: 15px;
+    }
+
+    .robustness-action > p {
+        font-size: 13px;
+        line-height: 1.9;
+        color: #64748b;
+        margin-bottom: 20px;
+    }
+
+    .action-feature {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding: 14px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 11px;
+        margin-bottom: 10px;
+        font-size: 12px;
+        color: #334155;
+    }
+
+    .action-feature i {
+        width: 23px;
+        text-align: center;
+        color: #0d9488;
+        font-size: 17px;
+    }
+
+    .analyze-button {
+        width: 100%;
+        padding: 16px;
+        margin-top: 20px;
+        justify-content: center;
+    }
+
+    .completed-message {
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        color: #047857;
+        padding: 18px;
+        border-radius: 12px;
+        font-size: 13px;
+        line-height: 1.8;
+        margin-top: 20px;
+    }
+
+    /* NO IMAGE SELECTED */
+
+    .no-image-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 22px;
+        padding: 55px 25px;
+        text-align: center;
+        margin-bottom: 28px;
+    }
+
+    .no-image-icon {
+        width: 100px;
+        height: 100px;
+        background: #ccfbf1;
+        color: #0d9488;
+        border-radius: 27px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 42px;
+        margin: 0 auto 25px;
+    }
+
+    .no-image-card h2 {
+        font-size: 25px;
+        margin-bottom: 13px;
+    }
+
+    .no-image-card p {
+        max-width: 550px;
+        margin: 0 auto 25px;
+        font-size: 14px;
+        line-height: 1.9;
+        color: #64748b;
+    }
+
+    /* SECTION HEADING */
+
+    .section-heading {
+        margin: 32px 0 22px;
+        scroll-margin-top: 100px;
+    }
+
+    .section-heading h2 {
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+    }
+
+    .section-heading p {
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.8;
+        margin-top: 8px;
+    }
+
+    /* CORRUPTION TYPES */
+
+    .corruption-type-grid {
+        display: grid;
+        grid-template-columns: repeat(4,minmax(0,1fr));
+        gap: 20px;
+    }
+
+    .corruption-type-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 17px;
+        overflow: hidden;
+        transition: 0.3s;
+    }
+
+    .corruption-type-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px #0f172a12;
+    }
+
+    .corruption-type-card img {
+        width: 100%;
+        height: 170px;
+        object-fit: contain;
+        background: #0b1220;
+        cursor: zoom-in;
+    }
+
+    .type-content {
+        padding: 20px;
+    }
+
+    .type-content h3 {
+        font-size: 16px;
+        margin-bottom: 12px;
+        color: var(--accent);
+    }
+
+    .type-content p {
+        font-size: 12px;
+        line-height: 1.8;
+        color: #64748b;
+    }
+
+    .severity-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 16px;
+    }
+
+    .severity-tags span {
+        font-size: 10px;
+        font-weight: 600;
+        padding: 6px 9px;
+        border-radius: 6px;
+    }
+
+    .mild {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .moderate {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .severe {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    /* ANALYSIS SUMMARY */
+
+    .analysis-banner {
+        background: linear-gradient(120deg,#0b192e,#164e63);
+        border-radius: 20px;
+        padding: 30px;
+        color: white;
+        margin-bottom: 25px;
+    }
+
+    .analysis-banner h2 {
+        font-size: 26px;
+        margin: 15px 0;
+    }
+
+    .analysis-banner p {
+        color: #cbd5e1;
+        font-size: 13px;
+        line-height: 1.9;
+    }
+
+    .analysis-tag {
+        font-size: 11px;
+        letter-spacing: 1.5px;
+        color: #5eead4;
+    }
+
+    .analysis-metrics {
+        display: grid;
+        grid-template-columns: repeat(4,minmax(0,1fr));
+        gap: 15px;
+        margin-top: 25px;
+    }
+
+    .analysis-metric {
+        background: #ffffff0d;
+        border: 1px solid #ffffff20;
+        border-radius: 13px;
+        padding: 20px;
+    }
+
+    .analysis-metric strong {
+        display: block;
+        font-size: 30px;
+        color: #5eead4;
+        margin-bottom: 8px;
+    }
+
+    .analysis-metric span {
+        font-size: 11px;
+        color: #cbd5e1;
+    }
+
+    /* CORRUPTION GALLERY */
+
+    .corruption-group {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        overflow: hidden;
+        margin-bottom: 25px;
+    }
+
+    .group-header {
+        background: linear-gradient(120deg,#0b192e,#164e63);
+        color: white;
+        padding: 24px;
+    }
+
+    .group-header h3 {
+        font-size: 20px;
+        margin-bottom: 8px;
+    }
+
+    .group-header p {
+        font-size: 12px;
+        color: #cbd5e1;
+    }
+
+    .group-body {
+        padding: 24px;
+    }
+
+    .corruption-gallery {
+        display: grid;
+        grid-template-columns: repeat(4,minmax(0,1fr));
+        gap: 16px;
+    }
+
+    .corrupted-image-card {
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        overflow: hidden;
+        background: #f8fafc;
+        min-width: 0;
+    }
+
+    .corrupted-image-card img {
+        display: block;
+        width: 100%;
+        height: 220px;
+        object-fit: contain;
+        background: #050b14;
+        cursor: zoom-in;
+        transition: 0.3s;
+    }
+
+    .corrupted-image-card img:hover {
+        opacity: 0.85;
+    }
+
+    .image-card-content {
+        padding: 16px;
+    }
+
+    .image-card-content h4 {
+        font-size: 14px;
+        margin-bottom: 10px;
+    }
+
+    .severity-label {
+        display: inline-block;
+        font-size: 10px;
+        font-weight: 700;
+        padding: 6px 10px;
+        border-radius: 20px;
+        margin-bottom: 12px;
+    }
+
+    .original-label {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .image-setting {
+        font-size: 11px;
+        color: #64748b;
+        margin-bottom: 12px;
+    }
+
+    .image-prediction {
+        padding: 12px 0;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .image-prediction h5 {
+        font-size: 11px;
+        color: #334155;
+        margin-bottom: 8px;
+    }
+
+    .prediction-value {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .normal-text {
+        color: #0d9488;
+    }
+
+    .pneumonia-text {
+        color: #dc2626;
+    }
+
+    .changed-text {
+        color: #dc2626;
+        font-size: 10px;
+        margin-top: 8px;
+    }
+
+    .unchanged-text {
+        color: #0d9488;
+        font-size: 10px;
+        margin-top: 8px;
+    }
+
+    .probability-drop {
+        font-size: 10px;
+        color: #64748b;
+        margin-top: 7px;
+    }
+
+    /* MODEL STABILITY */
+
+    .stability-grid {
+        display: grid;
+        grid-template-columns: repeat(4,minmax(0,1fr));
+        gap: 20px;
+    }
+
+    .stability-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 23px;
+        min-width: 0;
+    }
+
+    .stability-card h3 {
+        font-size: 16px;
+        margin-bottom: 20px;
+    }
+
+    .stability-circle {
+        --value: 0;
+        width: 125px;
+        height: 125px;
+        margin: 0 auto 23px;
+        border-radius: 50%;
+        background: conic-gradient(
+            #0d9488 calc(var(--value) * 1%),
+            #e2e8f0 0
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .stability-circle-inner {
+        width: 103px;
+        height: 103px;
+        border-radius: 50%;
+        background: white;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .stability-circle-inner strong {
+        color: #0d9488;
+        font-size: 23px;
+        font-weight: 800;
+    }
+
+    .stability-circle-inner span {
+        font-size: 10px;
+        color: #64748b;
+        margin-top: 5px;
+    }
+
+    .metric-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 12px 0;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 11px;
+        color: #64748b;
+    }
+
+    .metric-row strong {
+        color: #172b42;
+    }
+
+    /* HEATMAP */
+
+    .heatmap-wrapper {
+        overflow-x: auto;
+    }
+
+    .heatmap-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 5px;
+        min-width: 650px;
+    }
+
+    .heatmap-table th {
+        background: #f1f5f9;
+        color: #334155;
+        font-size: 11px;
+        padding: 14px;
+        text-align: center;
+        border-radius: 7px;
+    }
+
+    .heatmap-table td {
+        text-align: center;
+        font-size: 12px;
+        padding: 14px;
+        border-radius: 7px;
+        font-weight: 600;
+    }
+
+    .heatmap-table .condition-cell {
+        background: #f8fafc;
+        color: #334155;
+        text-align: left;
+    }
+
+    .heatmap-normal {
+        background: #ccfbf1;
+        color: #0f766e;
+    }
+
+    .heatmap-pneumonia {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .heatmap-agreement {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .heatmap-tie {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .heatmap-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: #64748b;
+        font-size: 11px;
+    }
+
+    .legend-color {
+        width: 15px;
+        height: 15px;
+        border-radius: 4px;
+    }
+
+    /* RESULT TABLE */
+
+    .result-table-wrapper {
+        overflow-x: auto;
+    }
+
+    .result-table-wrapper table {
+        min-width: 850px;
+        width: 100%;
+    }
+
+    .status-label {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .stable-status {
+        background: #ccfbf1;
+        color: #0f766e;
+    }
+
+    .changed-status {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    /* GRAPHS */
+
+    .robustness-chart-grid {
+        display: grid;
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 24px;
+    }
+
+    .robustness-chart {
+        position: relative;
+        height: 320px;
+    }
+
+    .chart-description {
+        color: #64748b;
+        font-size: 11px;
+        line-height: 1.8;
+        margin-top: 15px;
+    }
+
+    /* SEVERITY CARDS */
+
+    .severity-grid {
+        display: grid;
+        grid-template-columns: repeat(3,minmax(0,1fr));
+        gap: 20px;
+    }
+
+    .severity-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 17px;
+        padding: 25px;
+        border-top: 4px solid var(--accent);
+    }
+
+    .severity-card h3 {
+        color: var(--accent);
+        font-size: 17px;
+        margin-bottom: 15px;
+    }
+
+    .severity-card p {
+        color: #64748b;
+        font-size: 12px;
+        line-height: 1.9;
+    }
+
+    /* RESPONSIVE DESIGN */
+
+    @media(max-width:1200px) {
+
+        .info-grid,
+        .corruption-type-grid,
+        .stability-grid,
+        .corruption-gallery,
+        .analysis-metrics {
+            grid-template-columns: repeat(2,minmax(0,1fr));
+        }
+
+    }
+
+    @media(max-width:800px) {
+
+        .robustness-workspace,
+        .robustness-chart-grid,
+        .severity-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .robustness-hero .hero-content {
+            max-width: 100%;
+        }
+
+        .robustness-hero .hero-icon {
+            right: 15px;
+            opacity: 0.12;
+        }
+
+    }
+
+    @media(max-width:550px) {
+
+        .robustness-hero {
+            padding: 25px;
+        }
+
+        .info-grid,
+        .corruption-type-grid,
+        .stability-grid,
+        .corruption-gallery {
+            grid-template-columns: 1fr;
+        }
+
+        .group-body {
+            padding: 15px;
+        }
+
+        .xray-viewer {
+            min-height: 260px;
+        }
+
+        .corrupted-image-card img {
+            height: 260px;
+        }
+
+        .robustness-chart {
+            height: 280px;
+        }
+
+        .analysis-banner {
+            padding: 20px;
+        }
+
+        .analysis-metric {
+            padding: 15px;
+        }
+
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+
+        .robustness-hero .hero-icon {
+            animation: none;
+        }
+
+    }
+
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+
+<!-- HERO SECTION -->
+
+<section class="robustness-hero">
+
+    <div class="hero-content">
+
+        <span class="hero-tag">
+
+            <i class="fa-solid fa-layer-group"></i>
+
+            ROBUST AND RELIABLE MEDICAL AI
+
+        </span>
+
+        <h1>Corruption Robustness Analysis</h1>
+
+        <p>
+
+            Evaluate the reliability of medical image
+            classification models under controlled image
+            corruptions. Analyze prediction stability,
+            probability degradation and model agreement
+            across multiple corruption severity levels.
+
+        </p>
+
+    </div>
+
+    <i class="fa-solid fa-layer-group hero-icon"
+       aria-hidden="true"></i>
+
+</section>
+
+
+<!-- INFORMATION CARDS -->
+
+<div class="info-grid">
+
+    <div class="info-card"
+         style="--accent:#2563eb;--soft:#dbeafe;">
+
+        <div class="info-icon">
+
+            <i class="fa-solid fa-brain"></i>
+
+        </div>
+
+        <h2>4</h2>
+
+        <h4>Classification Models</h4>
+
+        <p>
+
+            BioMedCLIP, Matched MedCLIP,
+            ResNet50 and DenseNet121.
+
+        </p>
+
+    </div>
+
+
+    <div class="info-card"
+         style="--accent:#7c3aed;--soft:#ede9fe;">
+
+        <div class="info-icon">
+
+            <i class="fa-solid fa-layer-group"></i>
+
+        </div>
+
+        <h2>4</h2>
+
+        <h4>Corruption Types</h4>
+
+        <p>
+
+            Noise, blur, reduced brightness
+            and reduced contrast.
+
+        </p>
+
+    </div>
+
+
+    <div class="info-card"
+         style="--accent:#ea580c;--soft:#ffedd5;">
+
+        <div class="info-icon">
+
+            <i class="fa-solid fa-sliders"></i>
+
+        </div>
+
+        <h2>3</h2>
+
+        <h4>Severity Levels</h4>
+
+        <p>
+
+            Mild, moderate and severe
+            image degradation.
+
+        </p>
+
+    </div>
+
+
+    <div class="info-card"
+         style="--accent:#0d9488;--soft:#ccfbf1;">
+
+        <div class="info-icon">
+
+            <i class="fa-solid fa-chart-line"></i>
+
+        </div>
+
+        <h2>52</h2>
+
+        <h4>Model Predictions</h4>
+
+        <p>
+
+            Four models evaluated across
+            thirteen image conditions.
+
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- SHARED X-RAY WORKSPACE -->
+
+{% if has_image %}
+
+<div class="robustness-workspace">
+
+
+    <!-- CURRENT IMAGE -->
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-x-ray"></i>
+
+            Current Chest X-ray
+
+        </div>
+
+
+        <div class="xray-viewer">
+
+            <span class="viewer-label">
+
+                ORIGINAL RADIOGRAPH
+
+            </span>
+
+            <img id="sharedRobustnessImage"
+                 src="{{ image_preview }}"
+                 alt="Current selected chest X-ray"
+                 onclick="openImage(this.src)">
+
+        </div>
+
+
+        <div class="image-filename">
+
+            <i class="fa-solid fa-file-image"></i>
+
+            <span>{{ image_name }}</span>
+
+        </div>
+
+
+        <div class="viewer-toolbar">
+
+            <button type="button"
+                    class="btn btn-secondary"
+                    onclick="openImage(document.getElementById('sharedRobustnessImage').src)">
+
+                <i class="fa-solid fa-expand"></i>
+
+                Full Screen
+
+            </button>
+
+
+            <a href="{% url 'home' %}#upload-section"
+               class="btn btn-secondary">
+
+                <i class="fa-solid fa-rotate"></i>
+
+                Change X-ray
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- ROBUSTNESS ACTION -->
+
+    <div class="card robustness-action">
+
+        <span class="ready-status">
+
+            <i class="fa-solid fa-circle-check"></i>
+
+            Shared X-ray Ready
+
+        </span>
+
+
+        <div class="action-icon">
+
+            <i class="fa-solid fa-layer-group"></i>
+
+        </div>
+
+
+        <h2>Run Robustness Evaluation</h2>
+
+        <p>
+
+            The chest X-ray uploaded on the dashboard
+            is automatically available for corruption
+            robustness analysis.
+
+            Evaluate how the trained classification
+            models respond to controlled image
+            degradation without uploading another image.
+
+        </p>
+
+
+        <div class="action-feature">
+
+            <i class="fa-solid fa-images"></i>
+
+            <span>Generate twelve corrupted images</span>
+
+        </div>
+
+
+        <div class="action-feature">
+
+            <i class="fa-solid fa-brain"></i>
+
+            <span>Evaluate four trained classification models</span>
+
+        </div>
+
+
+        <div class="action-feature">
+
+            <i class="fa-solid fa-chart-line"></i>
+
+            <span>Analyze probability changes and prediction stability</span>
+
+        </div>
+
+
+        <div class="action-feature">
+
+            <i class="fa-solid fa-users"></i>
+
+            <span>Compare multi-model consensus</span>
+
+        </div>
+
+
+        {% if analysis_completed and models and corruption_images %}
+
+        <div class="completed-message">
+
+            <i class="fa-solid fa-circle-check"></i>
+
+            <strong>Robustness Analysis Completed</strong>
+
+            <p>
+
+                Saved robustness results for the current
+                X-ray are available below.
+
+                No repeated model execution is required
+                while the cached results remain available.
+
+            </p>
+
+        </div>
+
+
+        <a href="#results"
+           class="btn btn-primary analyze-button">
+
+            <i class="fa-solid fa-chart-line"></i>
+
+            View Robustness Results
+
+        </a>
+
+
+        {% else %}
+
+
+        <form action="{% url 'robustness_post' %}"
+              method="post"
+              class="ai-form"
+              id="robustnessForm"
+              data-loading-message="Generating 12 corrupted images and running 52 classification predictions. CPU processing may take several minutes. Please keep this page open.">
+
+            {% csrf_token %}
+
+            <button type="submit"
+                    class="btn btn-primary analyze-button">
+
+                <i class="fa-solid fa-layer-group"></i>
+
+                Run Corruption Robustness Analysis
+
+            </button>
+
+        </form>
+
+
+        {% endif %}
+
+
+        <div class="alert alert-info"
+             style="margin-top:20px;margin-bottom:0;">
+
+            <i class="fa-solid fa-circle-info"></i>
+
+            <div>
+
+                The original X-ray remains unchanged.
+                Corrupted versions are generated separately
+                for research evaluation.
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+{% else %}
+
+
+<!-- NO IMAGE SELECTED -->
+
+<div class="no-image-card">
+
+    <div class="no-image-icon">
+
+        <i class="fa-solid fa-x-ray"></i>
+
+    </div>
+
+    <h2>No X-ray Selected</h2>
+
+    <p>
+
+        Please upload a chest X-ray from the main
+        dashboard before running corruption robustness
+        analysis.
+
+        The same image will automatically become
+        available across all medical AI modules.
+
+    </p>
+
+
+    <a href="{% url 'home' %}#upload-section"
+       class="btn btn-primary">
+
+        <i class="fa-solid fa-cloud-arrow-up"></i>
+
+        Go to Dashboard and Upload X-ray
+
+    </a>
+
+</div>
+
+
+{% endif %}
+
+
+<!-- SUPPORTED CORRUPTIONS -->
+
+<div class="section-heading">
+
+    <h2>Supported Image Corruptions</h2>
+
+    <p>
+
+        Controlled image degradation techniques used
+        in the robustness experiment.
+
+        The images below are reference examples,
+        not the currently selected X-ray.
+
+    </p>
+
+</div>
+
+
+<div class="corruption-type-grid">
+
+
+    <!-- GAUSSIAN NOISE -->
+
+    <div class="corruption-type-card"
+         style="--accent:#7c3aed;">
+
+        <img src="{% static 'corruption_images/noise_2.png' %}"
+             alt="Gaussian noise example"
+             loading="lazy"
+             onclick="openImage(this.src)">
+
+        <div class="type-content">
+
+            <h3>
+
+                <i class="fa-solid fa-braille"></i>
+
+                Gaussian Noise
+
+            </h3>
+
+            <p>
+
+                Adds random Gaussian-distributed
+                intensity variations to simulate
+                image noise.
+
+            </p>
+
+            <div class="severity-tags">
+
+                <span class="mild">σ = 5</span>
+
+                <span class="moderate">σ = 15</span>
+
+                <span class="severe">σ = 30</span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- GAUSSIAN BLUR -->
+
+    <div class="corruption-type-card"
+         style="--accent:#2563eb;">
+
+        <img src="{% static 'corruption_images/blur_2.png' %}"
+             alt="Gaussian blur example"
+             loading="lazy"
+             onclick="openImage(this.src)">
+
+        <div class="type-content">
+
+            <h3>
+
+                <i class="fa-solid fa-droplet"></i>
+
+                Gaussian Blur
+
+            </h3>
+
+            <p>
+
+                Reduces image sharpness and fine
+                structural details through Gaussian
+                filtering.
+
+            </p>
+
+            <div class="severity-tags">
+
+                <span class="mild">Radius 1</span>
+
+                <span class="moderate">Radius 2</span>
+
+                <span class="severe">Radius 4</span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- BRIGHTNESS -->
+
+    <div class="corruption-type-card"
+         style="--accent:#ea580c;">
+
+        <img src="{% static 'corruption_images/brightness_2.png' %}"
+             alt="Reduced brightness example"
+             loading="lazy"
+             onclick="openImage(this.src)">
+
+        <div class="type-content">
+
+            <h3>
+
+                <i class="fa-solid fa-sun"></i>
+
+                Reduced Brightness
+
+            </h3>
+
+            <p>
+
+                Decreases image intensity to
+                simulate darker radiographs
+                and reduced visibility.
+
+            </p>
+
+            <div class="severity-tags">
+
+                <span class="mild">0.8</span>
+
+                <span class="moderate">0.6</span>
+
+                <span class="severe">0.4</span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- CONTRAST -->
+
+    <div class="corruption-type-card"
+         style="--accent:#0d9488;">
+
+        <img src="{% static 'corruption_images/contrast_2.png' %}"
+             alt="Reduced contrast example"
+             loading="lazy"
+             onclick="openImage(this.src)">
+
+        <div class="type-content">
+
+            <h3>
+
+                <i class="fa-solid fa-circle-half-stroke"></i>
+
+                Reduced Contrast
+
+            </h3>
+
+            <p>
+
+                Reduces differences between
+                lighter and darker regions
+                of the chest X-ray.
+
+            </p>
+
+            <div class="severity-tags">
+
+                <span class="mild">0.8</span>
+
+                <span class="moderate">0.6</span>
+
+                <span class="severe">0.4</span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ANALYSIS RESULTS -->
+
+{% if has_image and analysis_completed and models and corruption_images %}
+
+
+<div class="section-heading" id="results">
+
+    <h2>Corruption Analysis Results</h2>
+
+    <p>
+
+        Robustness evaluation for
+
+        <strong>{{ image_name }}</strong>
+
+    </p>
+
+</div>
+
+
+<!-- ANALYSIS SUMMARY -->
+
+<div class="analysis-banner">
+
+    <span class="analysis-tag">
+
+        <i class="fa-solid fa-circle-check"></i>
+
+        ROBUSTNESS ANALYSIS COMPLETED
+
+    </span>
+
+    <h2>Multi-Model Reliability Evaluation</h2>
+
+    <p>
+
+        The original chest X-ray and its corrupted
+        versions have been evaluated using the
+        four existing trained classification models.
+
+    </p>
+
+
+    <div class="analysis-metrics">
+
+        <div class="analysis-metric">
+
+            <strong>{{ models|length }}</strong>
+
+            <span>Evaluated Models</span>
+
+        </div>
+
+
+        <div class="analysis-metric">
+
+            <strong>
+
+                {{ corruption_images.total_images }}
+
+            </strong>
+
+            <span>Total Image Conditions</span>
+
+        </div>
+
+
+        <div class="analysis-metric">
+
+            <strong>
+
+                {{ corruption_images.total_corrupted_images }}
+
+            </strong>
+
+            <span>Corrupted Images</span>
+
+        </div>
+
+
+        <div class="analysis-metric">
+
+            <strong id="totalPredictions">52</strong>
+
+            <span>Total Model Predictions</span>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- CORRUPTION GALLERY -->
+
+<div class="section-heading">
+
+    <h2>Original vs Corrupted Images</h2>
+
+    <p>
+
+        Dynamically generated corruptions of the
+        selected chest X-ray, with corresponding
+        model predictions at each severity level.
+
+    </p>
+
+</div>
+
+
+{% for group in corruption_images.corruption_groups %}
+
+<div class="corruption-group">
+
+    <div class="group-header">
+
+        <h3>
+
+            <i class="fa-solid fa-layer-group"></i>
+
+            {{ group.name }}
+
+        </h3>
+
+        <p>
+
+            Original image compared with mild,
+            moderate and severe corruption.
+
+        </p>
+
+    </div>
+
+
+    <div class="group-body">
+
+        <div class="corruption-gallery">
+
+
+            <!-- ORIGINAL IMAGE -->
+
+            <div class="corrupted-image-card">
+
+                <img src="{{ corruption_images.original.image }}"
+                     alt="Original chest X-ray"
+                     loading="lazy"
+                     onclick="openImage(this.src)">
+
+                <div class="image-card-content">
+
+                    <h4>Original Image</h4>
+
+                    <span class="severity-label original-label">
+
+                        BASELINE
+
+                    </span>
+
+                    <p class="image-setting">
+
+                        No image corruption
+
+                    </p>
+
+
+                    {% for model in models %}
+
+                    <div class="image-prediction">
+
+                        <h5>{{ model.model }}</h5>
+
+                        <div class="prediction-value">
+
+                            <span class="{% if model.original.predicted_class == 'NORMAL' %}normal-text{% else %}pneumonia-text{% endif %}">
+
+                                {{ model.original.predicted_class }}
+
+                            </span>
+
+                            <span>
+
+                                {{ model.original.confidence|floatformat:2 }}%
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+
+            <!-- CORRUPTED IMAGES -->
+
+            {% for image in group.images %}
+
+            <div class="corrupted-image-card">
+
+                <img src="{{ image.image }}"
+                     alt="{{ group.name }} {{ image.severity_name }}"
+                     loading="lazy"
+                     onclick="openImage(this.src)">
+
+                <div class="image-card-content">
+
+                    <h4>{{ image.severity_name }}</h4>
+
+                    <span class="severity-label {% if image.severity == 1 %}mild{% elif image.severity == 2 %}moderate{% else %}severe{% endif %}">
+
+                        SEVERITY {{ image.severity }}
+
+                    </span>
+
+
+                    <p class="image-setting">
+
+                        Corruption parameter:
+
+                        {{ image.setting }}
+
+                    </p>
+
+
+                    {% for model in models %}
+
+                        {% for item in model.corruptions %}
+
+                            {% if item.corruption == group.corruption and item.severity == image.severity %}
+
+                            <div class="image-prediction">
+
+                                <h5>{{ model.model }}</h5>
+
+
+                                <div class="prediction-value">
+
+                                    <span class="{% if item.prediction.predicted_class == 'NORMAL' %}normal-text{% else %}pneumonia-text{% endif %}">
+
+                                        {{ item.prediction.predicted_class }}
+
+                                    </span>
+
+                                    <span>
+
+                                        {{ item.prediction.confidence|floatformat:2 }}%
+
+                                    </span>
+
+                                </div>
+
+
+                                {% if item.comparison.label_changed %}
+
+                                <div class="changed-text">
+
+                                    <i class="fa-solid fa-triangle-exclamation"></i>
+
+                                    Prediction Changed
+
+                                </div>
+
+                                {% else %}
+
+                                <div class="unchanged-text">
+
+                                    <i class="fa-solid fa-check"></i>
+
+                                    Prediction Unchanged
+
+                                </div>
+
+                                {% endif %}
+
+
+                                <div class="probability-drop">
+
+                                    Probability drop:
+
+                                    {{ item.comparison.probability_drop|floatformat:2 }}
+
+                                    pp
+
+                                </div>
+
+                            </div>
+
+                            {% endif %}
+
+                        {% endfor %}
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endfor %}
+
+
+<!-- MODEL STABILITY -->
+
+<div class="section-heading">
+
+    <h2>Model Prediction Stability</h2>
+
+    <p>
+
+        Percentage of corrupted image conditions
+        in which each model retains its original
+        predicted class.
+
+    </p>
+
+</div>
+
+
+<div class="stability-grid">
+
+    {% for item in corruption_summary %}
+
+    <div class="stability-card">
+
+        <h3>{{ item.model }}</h3>
+
+        <div class="stability-circle"
+             style="--value:{{ item.prediction_stability|floatformat:'2u' }};">
+
+            <div class="stability-circle-inner">
+
+                <strong>
+
+                    {{ item.prediction_stability|floatformat:2 }}%
+
+                </strong>
+
+                <span>Stability</span>
+
+            </div>
+
+        </div>
+
+
+        <div class="metric-row">
+
+            <span>Original Prediction</span>
+
+            <strong>{{ item.original_class }}</strong>
+
+        </div>
+
+
+        <div class="metric-row">
+
+            <span>Original Confidence</span>
+
+            <strong>
+
+                {{ item.original_confidence|floatformat:2 }}%
+
+            </strong>
+
+        </div>
+
+
+        <div class="metric-row">
+
+            <span>Mean Probability Drop</span>
+
+            <strong>
+
+                {{ item.mean_probability_drop|floatformat:2 }} pp
+
+            </strong>
+
+        </div>
+
+
+        <div class="metric-row">
+
+            <span>Maximum Probability Drop</span>
+
+            <strong>
+
+                {{ item.maximum_probability_drop|floatformat:2 }} pp
+
+            </strong>
+
+        </div>
+
+
+        <div class="metric-row">
+
+            <span>Prediction Changes</span>
+
+            <strong>
+
+                {{ item.label_changes }} / {{ item.total_conditions }}
+
+            </strong>
+
+        </div>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+
+<!-- CORRUPTION GRAPHS -->
+
+<div class="section-heading">
+
+    <h2>Corruption-wise Graphical Analysis</h2>
+
+    <p>
+
+        Compare model probabilities across original,
+        mild, moderate and severe image conditions.
+
+    </p>
+
+</div>
+
+
+<div class="robustness-chart-grid">
+
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-chart-line"></i>
+
+            Gaussian Noise Robustness
+
+        </div>
+
+        <div class="robustness-chart">
+
+            <canvas id="noiseChart"></canvas>
+
+        </div>
+
+        <p class="chart-description">
+
+            Normal-class probability under increasing
+            Gaussian noise levels.
+
+        </p>
+
+    </div>
+
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-chart-line"></i>
+
+            Gaussian Blur Robustness
+
+        </div>
+
+        <div class="robustness-chart">
+
+            <canvas id="blurChart"></canvas>
+
+        </div>
+
+        <p class="chart-description">
+
+            Normal-class probability under increasing
+            Gaussian blur radius.
+
+        </p>
+
+    </div>
+
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-chart-line"></i>
+
+            Brightness Robustness
+
+        </div>
+
+        <div class="robustness-chart">
+
+            <canvas id="brightnessChart"></canvas>
+
+        </div>
+
+        <p class="chart-description">
+
+            Normal-class probability as image
+            brightness decreases.
+
+        </p>
+
+    </div>
+
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-chart-line"></i>
+
+            Contrast Robustness
+
+        </div>
+
+        <div class="robustness-chart">
+
+            <canvas id="contrastChart"></canvas>
+
+        </div>
+
+        <p class="chart-description">
+
+            Normal-class probability as image
+            contrast decreases.
+
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- COMPARATIVE MODEL ROBUSTNESS -->
+
+<div class="section-heading">
+
+    <h2>Comparative Model Robustness</h2>
+
+    <p>
+
+        Analyze prediction stability and changes
+        in the probability assigned to the
+        original predicted class.
+
+    </p>
+
+</div>
+
+
+<div class="robustness-chart-grid">
+
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-chart-column"></i>
+
+            Model Stability Comparison
+
+        </div>
+
+        <div class="robustness-chart">
+
+            <canvas id="stabilityChart"></canvas>
+
+        </div>
+
+    </div>
+
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-chart-column"></i>
+
+            Probability Drop Comparison
+
+        </div>
+
+        <div class="robustness-chart">
+
+            <canvas id="dropChart"></canvas>
+
+        </div>
+
+    </div>
+
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-chart-column"></i>
+
+            Prediction Label Changes
+
+        </div>
+
+        <div class="robustness-chart">
+
+            <canvas id="labelChangeChart"></canvas>
+
+        </div>
+
+    </div>
+
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-chart-line"></i>
+
+            Mean Probability by Severity
+
+        </div>
+
+        <div class="robustness-chart">
+
+            <canvas id="severityChart"></canvas>
+
+        </div>
+
+        <p class="chart-description">
+
+            Mean original-class probability across
+            the four corruption types at each severity.
+
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- ROBUSTNESS SUMMARY TABLE -->
+
+<div class="section-heading">
+
+    <h2>Model Robustness Summary</h2>
+
+    <p>
+
+        Detailed comparison of model stability,
+        probability changes and prediction changes.
+
+    </p>
+
+</div>
+
+
+<div class="card">
+
+    <div class="card-title">
+
+        <i class="fa-solid fa-table"></i>
+
+        Robustness Comparison Table
+
+    </div>
+
+
+    <div class="result-table-wrapper">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Model</th>
+
+                    <th>Original Class</th>
+
+                    <th>Original Confidence</th>
+
+                    <th>Mean Drop (pp)</th>
+
+                    <th>Maximum Drop (pp)</th>
+
+                    <th>Label Changes</th>
+
+                    <th>Stability</th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                {% for item in corruption_summary %}
+
+                <tr>
+
+                    <td>
+
+                        <strong>{{ item.model }}</strong>
+
+                    </td>
+
+                    <td>{{ item.original_class }}</td>
+
+                    <td>
+
+                        {{ item.original_confidence|floatformat:2 }}%
+
+                    </td>
+
+                    <td>
+
+                        {{ item.mean_probability_drop|floatformat:2 }}
+
+                    </td>
+
+                    <td>
+
+                        {{ item.maximum_probability_drop|floatformat:2 }}
+
+                    </td>
+
+                    <td>
+
+                        {{ item.label_changes }}
+
+                    </td>
+
+                    <td>
+
+                        {{ item.prediction_stability|floatformat:2 }}%
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<!-- MODEL CONSENSUS -->
+
+<div class="section-heading">
+
+    <h2>Model Consensus Under Corruption</h2>
+
+    <p>
+
+        Analyze whether the four classification
+        models agree under each image condition.
+
+    </p>
+
+</div>
+
+
+<div class="card">
+
+    <div class="card-title">
+
+        <i class="fa-solid fa-chart-line"></i>
+
+        Consensus Agreement Line Graph
+
+    </div>
+
+
+    <div class="robustness-chart"
+         style="height:370px;">
+
+        <canvas id="consensusChart"></canvas>
+
+    </div>
+
+
+    <p class="chart-description">
+
+        Agreement is calculated as the proportion
+        of models supporting the most frequently
+        predicted class.
+
+        A 50% agreement represents a two-versus-two
+        voting tie.
+
+    </p>
+
+</div>
+
+
+<!-- CONSENSUS HEATMAP -->
+
+<div class="card">
+
+    <div class="card-title">
+
+        <i class="fa-solid fa-table-cells"></i>
+
+        Corruption Prediction Heatmap
+
+    </div>
+
+
+    <div class="heatmap-wrapper">
+
+        <table class="heatmap-table">
+
+            <thead id="heatmapHead"></thead>
+
+            <tbody id="heatmapBody"></tbody>
+
+        </table>
+
+    </div>
+
+
+    <div class="heatmap-legend">
+
+        <div class="legend-item">
+
+            <span class="legend-color"
+                  style="background:#ccfbf1;"></span>
+
+            Normal
+
+        </div>
+
+
+        <div class="legend-item">
+
+            <span class="legend-color"
+                  style="background:#fee2e2;"></span>
+
+            Pneumonia
+
+        </div>
+
+
+        <div class="legend-item">
+
+            <span class="legend-color"
+                  style="background:#fef3c7;"></span>
+
+            Voting Tie
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- CONSENSUS TABLE -->
+
+<div class="card">
+
+    <div class="card-title">
+
+        <i class="fa-solid fa-users"></i>
+
+        Condition-wise Consensus Results
+
+    </div>
+
+
+    <div class="result-table-wrapper">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Image Condition</th>
+
+                    <th>Normal Votes</th>
+
+                    <th>Pneumonia Votes</th>
+
+                    <th>Agreement</th>
+
+                    <th>Majority Prediction</th>
+
+                    <th>Soft Voting</th>
+
+                    <th>Consensus Type</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody id="consensusTableBody"></tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<!-- DETAILED PREDICTIONS -->
+
+<div class="section-heading">
+
+    <h2>Detailed Corruption Predictions</h2>
+
+    <p>
+
+        All original and corrupted image
+        classification results across the
+        four models.
+
+    </p>
+
+</div>
+
+
+<div class="card">
+
+    <div class="card-title">
+
+        <i class="fa-solid fa-list-check"></i>
+
+        Complete Prediction Results
+
+    </div>
+
+
+    <div style="margin-bottom:20px;">
+
+        <label for="modelFilter"
+               style="font-size:13px;font-weight:600;">
+
+            Filter by Model
+
+        </label>
+
+
+        <select id="modelFilter"
+                style="display:block;width:100%;max-width:320px;padding:12px;border:1px solid #cbd5e1;border-radius:9px;margin-top:10px;background:white;">
+
+            <option value="all">All Models</option>
+
+            {% for model in models %}
+
+            <option value="{{ model.model }}">
+
+                {{ model.model }}
+
+            </option>
+
+            {% endfor %}
+
+        </select>
+
+    </div>
+
+
+    <div class="result-table-wrapper">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Model</th>
+
+                    <th>Corruption</th>
+
+                    <th>Severity</th>
+
+                    <th>Predicted Class</th>
+
+                    <th>Confidence</th>
+
+                    <th>Normal Probability</th>
+
+                    <th>Pneumonia Probability</th>
+
+                    <th>Probability Drop (pp)</th>
+
+                    <th>Status</th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                {% for model in models %}
+
+
+                <!-- ORIGINAL PREDICTION -->
+
+                <tr class="prediction-row"
+                    data-model="{{ model.model }}">
+
+                    <td>
+
+                        <strong>{{ model.model }}</strong>
+
+                    </td>
+
+                    <td>Original</td>
+
+                    <td>0</td>
+
+                    <td>
+
+                        {{ model.original.predicted_class }}
+
+                    </td>
+
+                    <td>
+
+                        {{ model.original.confidence|floatformat:2 }}%
+
+                    </td>
+
+                    <td>
+
+                        {{ model.original.normal_probability|floatformat:2 }}%
+
+                    </td>
+
+                    <td>
+
+                        {{ model.original.pneumonia_probability|floatformat:2 }}%
+
+                    </td>
+
+                    <td>0.00</td>
+
+                    <td>
+
+                        <span class="status-label original-label">
+
+                            Baseline
+
+                        </span>
+
+                    </td>
+
+                </tr>
+
+
+                <!-- CORRUPTED PREDICTIONS -->
+
+                {% for item in model.corruptions %}
+
+                <tr class="prediction-row"
+                    data-model="{{ model.model }}">
+
+                    <td>
+
+                        <strong>{{ model.model }}</strong>
+
+                    </td>
+
+
+                    <td>
+
+                        {% if item.corruption == 'gaussian_noise' %}
+
+                            Gaussian Noise
+
+                        {% elif item.corruption == 'gaussian_blur' %}
+
+                            Gaussian Blur
+
+                        {% elif item.corruption == 'brightness' %}
+
+                            Reduced Brightness
+
+                        {% elif item.corruption == 'contrast' %}
+
+                            Reduced Contrast
+
+                        {% else %}
+
+                            {{ item.corruption }}
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <td>{{ item.severity }}</td>
+
+
+                    <td>
+
+                        {{ item.prediction.predicted_class }}
+
+                    </td>
+
+
+                    <td>
+
+                        {{ item.prediction.confidence|floatformat:2 }}%
+
+                    </td>
+
+
+                    <td>
+
+                        {{ item.prediction.normal_probability|floatformat:2 }}%
+
+                    </td>
+
+
+                    <td>
+
+                        {{ item.prediction.pneumonia_probability|floatformat:2 }}%
+
+                    </td>
+
+
+                    <td>
+
+                        {{ item.comparison.probability_drop|floatformat:2 }}
+
+                    </td>
+
+
+                    <td>
+
+                        {% if item.comparison.label_changed %}
+
+                        <span class="status-label changed-status">
+
+                            Changed
+
+                        </span>
+
+                        {% else %}
+
+                        <span class="status-label stable-status">
+
+                            Unchanged
+
+                        </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<!-- RESULT INTERPRETATION -->
+
+<div class="alert alert-info">
+
+    <i class="fa-solid fa-circle-info"></i>
+
+    <div>
+
+        <strong>Understanding Robustness Results</strong>
+
+        <p>
+
+            Prediction stability measures whether a
+            model retains its original predicted class.
+
+            Probability drop measures the decrease in
+            probability assigned to that original class.
+
+            A negative probability drop means the
+            original-class probability increased.
+
+            A stable prediction is not necessarily
+            a correct prediction.
+
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- JSON DATA -->
+
+{{ models|json_script:"robustnessModelData" }}
+
+{{ corruption_summary|json_script:"robustnessSummaryData" }}
+
+{{ corruption_consensus|json_script:"robustnessConsensusData" }}
+
+
+{% endif %}
+
+
+<!-- SEVERITY INFORMATION -->
+
+<div class="section-heading">
+
+    <h2>Understanding Corruption Severity</h2>
+
+    <p>
+
+        Three controlled levels of image degradation
+        used to evaluate model sensitivity.
+
+    </p>
+
+</div>
+
+
+<div class="severity-grid">
+
+    <div class="severity-card"
+         style="--accent:#16a34a;">
+
+        <h3>
+
+            <i class="fa-solid fa-circle-check"></i>
+
+            Severity 1 — Mild
+
+        </h3>
+
+        <p>
+
+            Introduces a relatively small amount of
+            image degradation to evaluate sensitivity
+            to minor image-quality variations.
+
+        </p>
+
+    </div>
+
+
+    <div class="severity-card"
+         style="--accent:#d97706;">
+
+        <h3>
+
+            <i class="fa-solid fa-circle-exclamation"></i>
+
+            Severity 2 — Moderate
+
+        </h3>
+
+        <p>
+
+            Introduces stronger image degradation
+            to evaluate changes in classification
+            probabilities and model agreement.
+
+        </p>
+
+    </div>
+
+
+    <div class="severity-card"
+         style="--accent:#dc2626;">
+
+        <h3>
+
+            <i class="fa-solid fa-triangle-exclamation"></i>
+
+            Severity 3 — Severe
+
+        </h3>
+
+        <p>
+
+            Applies the strongest configured corruption
+            level to investigate model sensitivity
+            under substantial image degradation.
+
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- RELATED MODULES -->
+
+{% if has_image %}
+
+<div class="card" style="margin-top:25px;">
+
+    <div class="card-title">
+
+        <i class="fa-solid fa-flask"></i>
+
+        Continue Research Analysis
+
+    </div>
+
+
+    <p style="color:#64748b;font-size:13px;line-height:1.8;margin-bottom:20px;">
+
+        Continue analyzing the same selected X-ray
+        using classification, conformal prediction
+        and medical report retrieval.
+
+        No additional image upload is required.
+
+    </p>
+
+
+    <div style="display:flex;flex-wrap:wrap;gap:12px;">
+
+
+        <a href="{% url 'classification' %}"
+           class="btn btn-secondary">
+
+            <i class="fa-solid fa-x-ray"></i>
+
+            Classification
+
+        </a>
+
+
+        <a href="{% url 'conformal' %}"
+           class="btn btn-secondary">
+
+            <i class="fa-solid fa-shield-halved"></i>
+
+            Conformal Prediction
+
+        </a>
+
+
+        <a href="{% url 'retrieve_reports' %}"
+           class="btn btn-secondary">
+
+            <i class="fa-solid fa-file-medical"></i>
+
+            Medical Report Retrieval
+
+        </a>
+
+
+        <a href="{% url 'performance' %}"
+           class="btn btn-primary">
+
+            <i class="fa-solid fa-chart-line"></i>
+
+            Research Performance
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+
+<!-- DISCLAIMER -->
+
+<div class="alert alert-warning"
+     style="margin-top:25px;">
+
+    <i class="fa-solid fa-triangle-exclamation"></i>
+
+    <div>
+
+        <strong>Research Use Only</strong>
+
+        <p>
+
+            This module evaluates model sensitivity
+            to controlled synthetic image corruptions.
+
+            Prediction stability, model agreement and
+            confidence scores do not establish clinical
+            accuracy for an individual X-ray.
+
+            This research prototype is not intended
+            for clinical diagnosis.
+
+        </p>
+
+    </div>
+
+</div>
+
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+
+(function () {
+
+    // ==========================================
+    // READ DJANGO JSON DATA
+    // ==========================================
+
+    function readData(id) {
+
+        const element = document.getElementById(id);
+
+        if (!element) {
+
+            return [];
+
+        }
+
+        try {
+
+            return JSON.parse(element.textContent);
+
+        } catch (error) {
+
+            console.error("Unable to read data:", id, error);
+
+            return [];
+
+        }
+
+    }
+
+
+    const models = readData("robustnessModelData");
+
+    const summary = readData("robustnessSummaryData");
+
+    const consensusData = readData("robustnessConsensusData");
+
+
+    if (!Array.isArray(models) || models.length === 0) {
+
+        return;
+
+    }
+
+
+    // ==========================================
+    // MODEL COLORS
+    // ==========================================
+
+    const robustnessColors = [
+
+        "#2563eb",
+
+        "#0d9488",
+
+        "#ea580c",
+
+        "#7c3aed"
+
+    ];
+
+
+    const corruptionNames = {
+
+        gaussian_noise: "Gaussian Noise",
+
+        gaussian_blur: "Gaussian Blur",
+
+        brightness: "Brightness",
+
+        contrast: "Contrast"
+
+    };
+
+
+    const severityNames = {
+
+        0: "Original",
+
+        1: "Mild",
+
+        2: "Moderate",
+
+        3: "Severe"
+
+    };
+
+
+    const severityLabels = [
+
+        "Original",
+
+        "Mild",
+
+        "Moderate",
+
+        "Severe"
+
+    ];
+
+
+    const modelNames = models.map(
+
+        model => model.model
+
+    );
+
+
+    // ==========================================
+    // HELPER FUNCTIONS
+    // ==========================================
+
+    function number(value) {
+
+        if (value === null || value === undefined || value === "") {
+
+            return null;
+
+        }
+
+        const result = Number(value);
+
+        return Number.isFinite(result) ? result : null;
+
+    }
+
+
+    function format(value, digits = 2) {
+
+        const result = number(value);
+
+        return result === null ? "—" : result.toFixed(digits);
+
+    }
+
+
+    function mean(values) {
+
+        const valid = values.filter(
+
+            value => Number.isFinite(value)
+
+        );
+
+        if (valid.length === 0) {
+
+            return null;
+
+        }
+
+        return valid.reduce(
+
+            (sum, value) => sum + value,
+
+            0
+
+        ) / valid.length;
+
+    }
+
+
+    function findCorruption(model, corruption, severity) {
+
+        return (model.corruptions || []).find(
+
+            item => item.corruption === corruption &&
+
+                    Number(item.severity) === Number(severity)
+
+        );
+
+    }
+
+
+    function getPrediction(model, corruption, severity) {
+
+        if (Number(severity) === 0) {
+
+            return model.original;
+
+        }
+
+        const item = findCorruption(
+
+            model,
+
+            corruption,
+
+            severity
+
+        );
+
+        return item ? item.prediction : null;
+
+    }
+
+
+    function conditionName(corruption, severity) {
+
+        if (Number(severity) === 0) {
+
+            return "Original";
+
+        }
+
+        return (
+
+            corruptionNames[corruption] || corruption
+
+        ) + " - " + (
+
+            severityNames[severity] || severity
+
+        );
+
+    }
+
+
+    function addCell(row, value, className = "") {
+
+        const cell = document.createElement("td");
+
+        cell.textContent = value;
+
+        if (className) {
+
+            cell.className = className;
+
+        }
+
+        row.appendChild(cell);
+
+        return cell;
+
+    }
+
+
+    function addHeader(row, value) {
+
+        const cell = document.createElement("th");
+
+        cell.textContent = value;
+
+        row.appendChild(cell);
+
+    }
+
+
+    // ==========================================
+    // TOTAL PREDICTIONS
+    // ==========================================
+
+    const totalPredictions = models.reduce(
+
+        (total, model) =>
+
+            total + 1 + (model.corruptions || []).length,
+
+        0
+
+    );
+
+
+    const totalElement = document.getElementById(
+
+        "totalPredictions"
+
+    );
+
+
+    if (totalElement) {
+
+        totalElement.textContent = totalPredictions;
+
+    }
+
+
+    // ==========================================
+    // MODEL FILTER
+    // ==========================================
+
+    const modelFilter = document.getElementById(
+
+        "modelFilter"
+
+    );
+
+
+    if (modelFilter) {
+
+        modelFilter.addEventListener("change", function () {
+
+            const selectedModel = this.value;
+
+            document.querySelectorAll(".prediction-row").forEach(
+
+                function (row) {
+
+                    row.style.display = (
+
+                        selectedModel === "all" ||
+
+                        row.dataset.model === selectedModel
+
+                    ) ? "" : "none";
+
+                }
+
+            );
+
+        });
+
+    }
+
+
+    // ==========================================
+    // PREPARE IMAGE CONDITIONS
+    // ==========================================
+
+    const conditions = [
+
+        {
+
+            corruption: "clean",
+
+            severity: 0,
+
+            name: "Original"
+
+        }
+
+    ];
+
+
+    Object.keys(corruptionNames).forEach(function (corruption) {
+
+        [1, 2, 3].forEach(function (severity) {
+
+            conditions.push({
+
+                corruption: corruption,
+
+                severity: severity,
+
+                name: conditionName(corruption, severity)
+
+            });
+
+        });
+
+    });
+
+
+    // ==========================================
+    // CALCULATE CONSENSUS
+    // ==========================================
+
+    function calculateConsensus(condition) {
+
+        const predictions = models.map(function (model) {
+
+            return getPrediction(
+
+                model,
+
+                condition.corruption,
+
+                condition.severity
+
+            );
+
+        });
+
+
+        if (predictions.some(prediction => !prediction)) {
+
+            return null;
+
+        }
+
+
+        const normalVotes = predictions.filter(
+
+            prediction => prediction.predicted_class === "NORMAL"
+
+        ).length;
+
+
+        const pneumoniaVotes = predictions.filter(
+
+            prediction => prediction.predicted_class === "PNEUMONIA"
+
+        ).length;
+
+
+        const total = predictions.length;
+
+
+        const agreement = (
+
+            Math.max(normalVotes, pneumoniaVotes) / total
+
+        ) * 100;
+
+
+        let majorityPrediction;
+
+
+        if (normalVotes === pneumoniaVotes) {
+
+            majorityPrediction = "UNDECIDED";
+
+        } else if (normalVotes > pneumoniaVotes) {
+
+            majorityPrediction = "NORMAL";
+
+        } else {
+
+            majorityPrediction = "PNEUMONIA";
+
+        }
+
+
+        let consensusType;
+
+
+        if (normalVotes === pneumoniaVotes) {
+
+            consensusType = "Tie";
+
+        } else if (Math.max(normalVotes, pneumoniaVotes) === total) {
+
+            consensusType = "Unanimous";
+
+        } else {
+
+            consensusType = "Majority";
+
+        }
+
+
+        const meanNormal = mean(
+
+            predictions.map(
+
+                prediction => number(prediction.normal_probability)
+
+            )
+
+        );
+
+
+        const meanPneumonia = mean(
+
+            predictions.map(
+
+                prediction => number(prediction.pneumonia_probability)
+
+            )
+
+        );
+
+
+        let softPrediction = "UNDECIDED";
+
+
+        if (meanNormal !== null && meanPneumonia !== null) {
+
+            if (meanNormal > meanPneumonia) {
+
+                softPrediction = "NORMAL";
+
+            } else if (meanPneumonia > meanNormal) {
+
+                softPrediction = "PNEUMONIA";
+
+            }
+
+        }
+
+
+        return {
+
+            name: condition.name,
+
+            corruption: condition.corruption,
+
+            severity: condition.severity,
+
+            predictions: predictions,
+
+            normal_votes: normalVotes,
+
+            pneumonia_votes: pneumoniaVotes,
+
+            agreement_percentage: agreement,
+
+            majority_prediction: majorityPrediction,
+
+            soft_voting_prediction: softPrediction,
+
+            consensus_type: consensusType
+
+        };
+
+    }
+
+
+    const consensusResults = conditions.map(
+
+        function (condition) {
+
+            const calculated = calculateConsensus(condition);
+
+            if (!calculated) {
+
+                return null;
+
+            }
+
+
+            const saved = Array.isArray(consensusData)
+
+                ? consensusData.find(
+
+                    item =>
+
+                        item.corruption === condition.corruption &&
+
+                        Number(item.severity) === condition.severity
+
+                )
+
+                : null;
+
+
+            if (saved) {
+
+                return {
+
+                    ...calculated,
+
+                    ...saved,
+
+                    name: condition.name,
+
+                    predictions: calculated.predictions
+
+                };
+
+            }
+
+            return calculated;
+
+        }
+
+    ).filter(Boolean);
+
+
+    // ==========================================
+    // CONSENSUS TABLE
+    // ==========================================
+
+    const consensusTableBody = document.getElementById(
+
+        "consensusTableBody"
+
+    );
+
+
+    if (consensusTableBody) {
+
+        consensusResults.forEach(function (item) {
+
+            const row = document.createElement("tr");
+
+
+            addCell(row, item.name);
+
+            addCell(row, item.normal_votes);
+
+            addCell(row, item.pneumonia_votes);
+
+            addCell(
+
+                row,
+
+                format(item.agreement_percentage) + "%"
+
+            );
+
+
+            addCell(
+
+                row,
+
+                item.majority_prediction,
+
+                item.majority_prediction === "NORMAL"
+
+                    ? "normal-text"
+
+                    : item.majority_prediction === "PNEUMONIA"
+
+                        ? "pneumonia-text"
+
+                        : "heatmap-tie"
+
+            );
+
+
+            addCell(row, item.soft_voting_prediction);
+
+            addCell(row, item.consensus_type);
+
+
+            consensusTableBody.appendChild(row);
+
+        });
+
+    }
+
+
+    // ==========================================
+    // CONSENSUS HEATMAP
+    // ==========================================
+
+    const heatmapHead = document.getElementById(
+
+        "heatmapHead"
+
+    );
+
+
+    const heatmapBody = document.getElementById(
+
+        "heatmapBody"
+
+    );
+
+
+    if (heatmapHead && heatmapBody) {
+
+        const headerRow = document.createElement("tr");
+
+
+        addHeader(headerRow, "Image Condition");
+
+
+        modelNames.forEach(function (name) {
+
+            addHeader(headerRow, name);
+
+        });
+
+
+        addHeader(headerRow, "Agreement");
+
+        addHeader(headerRow, "Majority");
+
+
+        heatmapHead.appendChild(headerRow);
+
+
+        consensusResults.forEach(function (item) {
+
+            const row = document.createElement("tr");
+
+
+            addCell(
+
+                row,
+
+                item.name,
+
+                "condition-cell"
+
+            );
+
+
+            item.predictions.forEach(function (prediction) {
+
+                addCell(
+
+                    row,
+
+                    prediction.predicted_class,
+
+                    prediction.predicted_class === "NORMAL"
+
+                        ? "heatmap-normal"
+
+                        : "heatmap-pneumonia"
+
+                );
+
+            });
+
+
+            addCell(
+
+                row,
+
+                format(item.agreement_percentage) + "%",
+
+                Number(item.agreement_percentage) === 50
+
+                    ? "heatmap-tie"
+
+                    : "heatmap-agreement"
+
+            );
+
+
+            addCell(
+
+                row,
+
+                item.majority_prediction,
+
+                item.majority_prediction === "NORMAL"
+
+                    ? "heatmap-normal"
+
+                    : item.majority_prediction === "PNEUMONIA"
+
+                        ? "heatmap-pneumonia"
+
+                        : "heatmap-tie"
+
+            );
+
+
+            heatmapBody.appendChild(row);
+
+        });
+
+    }
+
+
+    // ==========================================
+    // CHECK CHART.JS
+    // ==========================================
+
+    if (typeof Chart === "undefined") {
+
+        console.warn("Chart.js is not available.");
+
+        return;
+
+    }
+
+
+    // ==========================================
+    // COMMON CHART OPTIONS
+    // ==========================================
+
+    function chartOptions(yTitle, min = null, max = null, step = null) {
+
+        const yScale = {
+
+            title: {
+
+                display: true,
+
+                text: yTitle
+
+            }
+
+        };
+
+
+        if (min !== null) {
+
+            yScale.min = min;
+
+        }
+
+
+        if (max !== null) {
+
+            yScale.max = max;
+
+        }
+
+
+        if (step !== null) {
+
+            yScale.ticks = {
+
+                stepSize: step
+
+            };
+
+        }
+
+
+        return {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            interaction: {
+
+                mode: "index",
+
+                intersect: false
+
+            },
+
+            plugins: {
+
+                legend: {
+
+                    position: "bottom",
+
+                    labels: {
+
+                        usePointStyle: true,
+
+                        padding: 15
+
+                    }
+
+                }
+
+            },
+
+            scales: {
+
+                y: yScale,
+
+                x: {
+
+                    grid: {
+
+                        display: false
+
+                    }
+
+                }
+
+            }
+
+        };
+
+    }
+
+
+    function createChart(id, type, data, options) {
+
+        const canvas = document.getElementById(id);
+
+        if (!canvas) {
+
+            return;
+
+        }
+
+        new Chart(canvas, {
+
+            type: type,
+
+            data: data,
+
+            options: options
+
+        });
+
+    }
+
+
+    // ==========================================
+    // CORRUPTION-WISE LINE GRAPHS
+    // ==========================================
+
+    function createCorruptionChart(id, corruption) {
+
+        const datasets = models.map(
+
+            function (model, index) {
+
+                const color = robustnessColors[
+
+                    index % robustnessColors.length
+
+                ];
+
+
+                const probabilities = [0, 1, 2, 3].map(
+
+                    function (severity) {
+
+                        const prediction = getPrediction(
+
+                            model,
+
+                            corruption,
+
+                            severity
+
+                        );
+
+                        return prediction
+
+                            ? number(prediction.normal_probability)
+
+                            : null;
+
+                    }
+
+                );
+
+
+                return {
+
+                    label: model.model,
+
+                    data: probabilities,
+
+                    borderColor: color,
+
+                    backgroundColor: color,
+
+                    borderWidth: 3,
+
+                    pointRadius: 5,
+
+                    pointHoverRadius: 7,
+
+                    tension: 0.2,
+
+                    fill: false,
+
+                    spanGaps: false
+
+                };
+
+            }
+
+        );
+
+
+        createChart(
+
+            id,
+
+            "line",
+
+            {
+
+                labels: severityLabels,
+
+                datasets: datasets
+
+            },
+
+            chartOptions("Normal Probability (%)", 0, 100)
+
+        );
+
+    }
+
+
+    // CHART 1
+
+    createCorruptionChart(
+
+        "noiseChart",
+
+        "gaussian_noise"
+
+    );
+
+
+    // CHART 2
+
+    createCorruptionChart(
+
+        "blurChart",
+
+        "gaussian_blur"
+
+    );
+
+
+    // CHART 3
+
+    createCorruptionChart(
+
+        "brightnessChart",
+
+        "brightness"
+
+    );
+
+
+    // CHART 4
+
+    createCorruptionChart(
+
+        "contrastChart",
+
+        "contrast"
+
+    );
+
+
+    // ==========================================
+    // PREPARE MODEL SUMMARY
+    // ==========================================
+
+    const modelSummary = models.map(function (model) {
+
+        const saved = Array.isArray(summary)
+
+            ? summary.find(item => item.model === model.model)
+
+            : null;
+
+
+        if (saved) {
+
+            return saved;
+
+        }
+
+
+        const corruptions = model.corruptions || [];
+
+
+        const labelChanges = corruptions.filter(
+
+            item => item.comparison.label_changed
+
+        ).length;
+
+
+        const drops = corruptions.map(
+
+            item => number(item.comparison.probability_drop)
+
+        ).filter(Number.isFinite);
+
+
+        const stability = corruptions.length > 0
+
+            ? (
+
+                (corruptions.length - labelChanges) /
+
+                corruptions.length
+
+            ) * 100
+
+            : null;
+
+
+        return {
+
+            model: model.model,
+
+            prediction_stability: stability,
+
+            label_changes: labelChanges,
+
+            mean_probability_drop: mean(drops),
+
+            maximum_probability_drop:
+
+                drops.length > 0 ? Math.max(...drops) : null
+
+        };
+
+    });
+
+
+    // ==========================================
+    // CHART 5: MODEL STABILITY
+    // ==========================================
+
+    createChart(
+
+        "stabilityChart",
+
+        "bar",
+
+        {
+
+            labels: modelNames,
+
+            datasets: [
+
+                {
+
+                    label: "Prediction Stability (%)",
+
+                    data: modelSummary.map(
+
+                        item => number(item.prediction_stability)
+
+                    ),
+
+                    backgroundColor: robustnessColors,
+
+                    borderRadius: 8,
+
+                    maxBarThickness: 65
+
+                }
+
+            ]
+
+        },
+
+        chartOptions("Stability (%)", 0, 100)
+
+    );
+
+
+    // ==========================================
+    // CHART 6: PROBABILITY DROP
+    // ==========================================
+
+    createChart(
+
+        "dropChart",
+
+        "bar",
+
+        {
+
+            labels: modelNames,
+
+            datasets: [
+
+                {
+
+                    label: "Mean Probability Drop",
+
+                    data: modelSummary.map(
+
+                        item => number(item.mean_probability_drop)
+
+                    ),
+
+                    backgroundColor: "#2563eb",
+
+                    borderRadius: 6
+
+                },
+
+                {
+
+                    label: "Maximum Probability Drop",
+
+                    data: modelSummary.map(
+
+                        item => number(item.maximum_probability_drop)
+
+                    ),
+
+                    backgroundColor: "#ea580c",
+
+                    borderRadius: 6
+
+                }
+
+            ]
+
+        },
+
+        chartOptions("Probability Drop (pp)")
+
+    );
+
+
+    // ==========================================
+    // CHART 7: LABEL CHANGES
+    // ==========================================
+
+    createChart(
+
+        "labelChangeChart",
+
+        "bar",
+
+        {
+
+            labels: modelNames,
+
+            datasets: [
+
+                {
+
+                    label: "Changed Predictions",
+
+                    data: modelSummary.map(
+
+                        item => number(item.label_changes)
+
+                    ),
+
+                    backgroundColor: robustnessColors,
+
+                    borderRadius: 8,
+
+                    maxBarThickness: 65
+
+                }
+
+            ]
+
+        },
+
+        chartOptions("Number of Changes", 0, 12, 2)
+
+    );
+
+
+    // ==========================================
+    // CHART 8: SEVERITY COMPARISON
+    // ==========================================
+
+    const severityDatasets = models.map(
+
+        function (model, index) {
+
+            const values = [0, 1, 2, 3].map(
+
+                function (severity) {
+
+                    if (severity === 0) {
+
+                        return number(model.original.confidence);
+
+                    }
+
+
+                    const probabilities = (model.corruptions || [])
+
+                        .filter(
+
+                            item => Number(item.severity) === severity
+
+                        )
+
+                        .map(
+
+                            item => number(
+
+                                item.comparison.corrupted_original_class_probability
+
+                            )
+
+                        );
+
+
+                    return mean(probabilities);
+
+                }
+
+            );
+
+
+            const color = robustnessColors[
+
+                index % robustnessColors.length
+
+            ];
+
+
+            return {
+
+                label: model.model,
+
+                data: values,
+
+                borderColor: color,
+
+                backgroundColor: color,
+
+                borderWidth: 3,
+
+                pointRadius: 5,
+
+                pointHoverRadius: 7,
+
+                tension: 0.2,
+
+                fill: false
+
+            };
+
+        }
+
+    );
+
+
+    createChart(
+
+        "severityChart",
+
+        "line",
+
+        {
+
+            labels: severityLabels,
+
+            datasets: severityDatasets
+
+        },
+
+        chartOptions("Original-Class Probability (%)", 0, 100)
+
+    );
+
+
+    // ==========================================
+    // CHART 9: CONSENSUS AGREEMENT
+    // ==========================================
+
+    createChart(
+
+        "consensusChart",
+
+        "line",
+
+        {
+
+            labels: consensusResults.map(
+
+                item => item.name
+
+            ),
+
+            datasets: [
+
+                {
+
+                    label: "Model Agreement (%)",
+
+                    data: consensusResults.map(
+
+                        item => number(item.agreement_percentage)
+
+                    ),
+
+                    borderColor: "#0d9488",
+
+                    backgroundColor: "#0d948820",
+
+                    borderWidth: 3,
+
+                    pointRadius: 5,
+
+                    pointHoverRadius: 8,
+
+                    pointBackgroundColor: consensusResults.map(
+
+                        item =>
+
+                            Number(item.agreement_percentage) === 50
+
+                                ? "#ea580c"
+
+                                : "#0d9488"
+
+                    ),
+
+                    tension: 0,
+
+                    fill: true
+
+                },
+
+                {
+
+                    label: "Voting Tie Threshold",
+
+                    data: consensusResults.map(() => 50),
+
+                    borderColor: "#ea580c",
+
+                    borderDash: [6, 6],
+
+                    borderWidth: 2,
+
+                    pointRadius: 0,
+
+                    fill: false
+
+                }
+
+            ]
+
+        },
+
+        chartOptions("Model Agreement (%)", 0, 100, 25)
+
+    );
+
+
+})();
+
+</script>
+
+{% endblock %}

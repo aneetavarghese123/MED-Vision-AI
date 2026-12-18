@@ -1,0 +1,4040 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard | MedVision AI{% endblock %}
+
+{% block page_title %}Research Dashboard{% endblock %}
+
+{% block extra_css %}
+
+<style>
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+    /* HERO SECTION */
+
+    .dashboard-hero {
+        position: relative;
+        overflow: hidden;
+        min-height: 350px;
+        padding: 45px;
+        border-radius: 25px;
+        background: linear-gradient(
+            110deg,
+            #07172b 10%,
+            #123c50 65%,
+            #0d9488 100%
+        );
+        color: white;
+        display: flex;
+        align-items: center;
+        margin-bottom: 28px;
+    }
+
+    .dashboard-hero::before {
+        content: "";
+        position: absolute;
+        width: 450px;
+        height: 450px;
+        border: 1px solid #ffffff15;
+        border-radius: 50%;
+        right: -100px;
+        top: -100px;
+    }
+
+    .dashboard-hero::after {
+        content: "";
+        position: absolute;
+        width: 350px;
+        height: 350px;
+        border: 1px solid #ffffff15;
+        border-radius: 50%;
+        right: -30px;
+        top: -50px;
+    }
+
+    .dashboard-hero-content {
+        position: relative;
+        z-index: 3;
+        max-width: 65%;
+    }
+
+    .dashboard-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 10px 17px;
+        background: #ffffff12;
+        border: 1px solid #ffffff25;
+        border-radius: 30px;
+        font-size: 11px;
+        letter-spacing: 1.3px;
+        color: #99f6e4;
+    }
+
+    .dashboard-hero h1 {
+        font-size: clamp(30px, 4vw, 48px);
+        line-height: 1.2;
+        font-weight: 800;
+        letter-spacing: -1.5px;
+        margin: 23px 0;
+    }
+
+    .dashboard-hero h1 span {
+        color: #5eead4;
+    }
+
+    .dashboard-hero p {
+        font-size: 14px;
+        line-height: 1.9;
+        color: #cbd5e1;
+        max-width: 650px;
+        margin-bottom: 25px;
+    }
+
+    .hero-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 14px 22px;
+        background: #14b8a6;
+        color: white;
+        text-decoration: none;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 700;
+        transition: 0.3s;
+    }
+
+    .hero-button:hover {
+        background: #0d9488;
+        color: white;
+        transform: translateY(-3px);
+    }
+
+    .hero-xray {
+        position: absolute;
+        right: 5%;
+        width: 26%;
+        max-width: 280px;
+        z-index: 2;
+        padding: 13px;
+        border: 1px solid #ffffff40;
+        background: #ffffff10;
+        border-radius: 22px;
+        backdrop-filter: blur(10px);
+        animation: floatXray 5s ease-in-out infinite;
+    }
+
+    .hero-xray img {
+        width: 100%;
+        height: 250px;
+        object-fit: contain;
+        background: #07111f;
+        border-radius: 13px;
+    }
+
+    .hero-xray-label {
+        text-align: center;
+        color: #99f6e4;
+        font-size: 10px;
+        letter-spacing: 1px;
+        margin-top: 12px;
+    }
+
+    @keyframes floatXray {
+
+        0%, 100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-12px);
+        }
+
+    }
+
+
+    /* RESEARCH STATISTICS */
+
+    .dashboard-stat-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .dashboard-stat {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 17px;
+        padding: 23px;
+        border-top: 4px solid var(--accent);
+        transition: 0.3s;
+    }
+
+    .dashboard-stat:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 25px #0f172a12;
+    }
+
+    .dashboard-stat-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 14px;
+        background: var(--soft);
+        color: var(--accent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 23px;
+        margin-bottom: 17px;
+    }
+
+    .dashboard-stat h2 {
+        font-size: 30px;
+        color: var(--accent);
+        margin-bottom: 9px;
+        font-weight: 800;
+    }
+
+    .dashboard-stat h4 {
+        font-size: 13px;
+        color: #172b42;
+        margin-bottom: 9px;
+    }
+
+    .dashboard-stat p {
+        color: #64748b;
+        font-size: 11px;
+        line-height: 1.8;
+    }
+
+
+    /* SECTION HEADINGS */
+
+    .dashboard-section-heading {
+        margin: 35px 0 23px;
+        scroll-margin-top: 100px;
+    }
+
+    .dashboard-section-heading h2 {
+        font-size: 25px;
+        font-weight: 800;
+        color: #172b42;
+        letter-spacing: -0.5px;
+    }
+
+    .dashboard-section-heading p {
+        font-size: 13px;
+        color: #64748b;
+        line-height: 1.8;
+        margin-top: 8px;
+    }
+
+
+    /* UPLOAD WORKSPACE */
+
+    .upload-workspace {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 23px;
+        overflow: hidden;
+        margin-bottom: 28px;
+        box-shadow: 0 8px 30px #0f172a06;
+    }
+
+    .workspace-header {
+        background: linear-gradient(
+            110deg,
+            #0b192e,
+            #164e63
+        );
+        color: white;
+        padding: 25px 30px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .workspace-header h2 {
+        font-size: 21px;
+        margin-bottom: 8px;
+    }
+
+    .workspace-header p {
+        color: #cbd5e1;
+        font-size: 12px;
+        line-height: 1.8;
+    }
+
+    .workspace-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 14px;
+        border-radius: 25px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .workspace-ready {
+        background: #10b98125;
+        border: 1px solid #34d39960;
+        color: #a7f3d0;
+    }
+
+    .workspace-empty {
+        background: #f59e0b20;
+        border: 1px solid #fbbf2460;
+        color: #fde68a;
+    }
+
+    .workspace-body {
+        padding: 30px;
+    }
+
+    .upload-layout {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        gap: 28px;
+        align-items: start;
+    }
+
+
+    /* IMAGE SELECTOR */
+
+    .upload-dropzone {
+        position: relative;
+        min-height: 330px;
+        border: 2px dashed #99c9c5;
+        border-radius: 20px;
+        background: linear-gradient(
+            145deg,
+            #f0fdfa,
+            #f8fafc
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        text-align: center;
+        padding: 30px;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .upload-dropzone:hover,
+    .upload-dropzone.drag-active {
+        border-color: #0d9488;
+        background: #ccfbf1;
+        transform: translateY(-2px);
+    }
+
+    .upload-cloud-icon {
+        width: 90px;
+        height: 90px;
+        border-radius: 25px;
+        background: linear-gradient(
+            135deg,
+            #ccfbf1,
+            #99f6e4
+        );
+        color: #0d9488;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 40px;
+        margin-bottom: 23px;
+    }
+
+    .upload-dropzone h3 {
+        font-size: 20px;
+        color: #172b42;
+        margin-bottom: 12px;
+    }
+
+    .upload-dropzone p {
+        font-size: 12px;
+        line-height: 1.8;
+        color: #64748b;
+        margin-bottom: 20px;
+    }
+
+    .select-image-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        border: none;
+        border-radius: 10px;
+        padding: 13px 22px;
+        background: #0d9488;
+        color: white;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .select-image-button:hover {
+        background: #0f766e;
+    }
+
+    .dashboard-file-input {
+        display: none;
+    }
+
+    .file-format-labels {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 20px;
+    }
+
+    .file-format-labels span {
+        background: white;
+        border: 1px solid #dbe5eb;
+        padding: 6px 10px;
+        border-radius: 6px;
+        font-size: 10px;
+        color: #64748b;
+    }
+
+
+    /* SELECTED IMAGE PREVIEW */
+
+    .selected-preview {
+        display: none;
+    }
+
+    .preview-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 13px;
+    }
+
+    .preview-heading h3 {
+        font-size: 15px;
+        color: #172b42;
+    }
+
+    .preview-pending {
+        background: #fef3c7;
+        color: #92400e;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .dashboard-image-viewer {
+        position: relative;
+        background: radial-gradient(
+            ellipse at center,
+            #263449,
+            #030712
+        );
+        min-height: 320px;
+        border-radius: 17px;
+        padding: 25px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+    .dashboard-image-viewer img {
+        max-width: 100%;
+        max-height: 350px;
+        object-fit: contain;
+        border-radius: 7px;
+        cursor: zoom-in;
+    }
+
+    .image-viewer-label {
+        position: absolute;
+        left: 13px;
+        top: 13px;
+        background: #ffffff15;
+        color: #99f6e4;
+        padding: 7px 11px;
+        border-radius: 6px;
+        font-size: 10px;
+        letter-spacing: 1px;
+    }
+
+    .selected-file-info {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        background: #f0fdfa;
+        border: 1px solid #99f6e4;
+        padding: 16px;
+        border-radius: 12px;
+        margin-top: 15px;
+    }
+
+    .selected-file-info i {
+        color: #0d9488;
+        font-size: 24px;
+        flex-shrink: 0;
+    }
+
+    .selected-file-info strong {
+        display: block;
+        color: #172b42;
+        font-size: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .selected-file-info small {
+        display: block;
+        font-size: 11px;
+        color: #64748b;
+        margin-top: 6px;
+    }
+
+    .preview-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 16px;
+    }
+
+    .upload-submit {
+        width: 100%;
+        justify-content: center;
+        padding: 16px;
+        margin-top: 20px;
+        font-size: 14px;
+    }
+
+    .upload-submit:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .upload-error {
+        display: none;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #b91c1c;
+        padding: 13px;
+        border-radius: 10px;
+        font-size: 12px;
+        margin-top: 15px;
+        line-height: 1.7;
+    }
+
+
+    /* CURRENT SHARED IMAGE */
+
+    .current-image-panel {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 17px;
+        padding: 20px;
+    }
+
+    .current-image-panel h3 {
+        font-size: 17px;
+        color: #172b42;
+        margin-bottom: 15px;
+    }
+
+    .current-image-panel .dashboard-image-viewer {
+        min-height: 270px;
+    }
+
+    .current-image-panel .dashboard-image-viewer img {
+        max-height: 290px;
+    }
+
+    .current-image-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 11px;
+        background: #dcfce7;
+        color: #166534;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        margin-bottom: 16px;
+    }
+
+    .remove-image-button {
+        background: #fef2f2;
+        color: #b91c1c;
+        border: 1px solid #fecaca;
+    }
+
+    .remove-image-button:hover {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+
+    /* UPLOAD INSTRUCTIONS */
+
+    .upload-instructions {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 17px;
+        padding: 25px;
+    }
+
+    .instruction-icon {
+        width: 65px;
+        height: 65px;
+        border-radius: 18px;
+        background: #dbeafe;
+        color: #2563eb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 27px;
+        margin-bottom: 20px;
+    }
+
+    .upload-instructions h3 {
+        font-size: 20px;
+        color: #172b42;
+        margin-bottom: 12px;
+    }
+
+    .upload-instructions > p {
+        font-size: 13px;
+        color: #64748b;
+        line-height: 1.9;
+        margin-bottom: 22px;
+    }
+
+    .instruction-step {
+        display: flex;
+        align-items: flex-start;
+        gap: 13px;
+        margin-bottom: 20px;
+    }
+
+    .instruction-number {
+        width: 30px;
+        height: 30px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        background: #ccfbf1;
+        color: #0f766e;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .instruction-step h4 {
+        font-size: 13px;
+        color: #172b42;
+        margin-bottom: 6px;
+    }
+
+    .instruction-step p {
+        font-size: 12px;
+        color: #64748b;
+        line-height: 1.8;
+    }
+
+    .privacy-note {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        color: #1e40af;
+        padding: 16px;
+        border-radius: 11px;
+        font-size: 11px;
+        line-height: 1.9;
+        margin-top: 22px;
+    }
+
+
+    /* ANALYSIS STATUS */
+
+    .analysis-status-panel {
+        margin-top: 25px;
+        padding: 23px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+    }
+
+    .analysis-status-panel h3 {
+        font-size: 16px;
+        margin-bottom: 17px;
+        color: #172b42;
+    }
+
+    .analysis-status-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 13px;
+    }
+
+    .analysis-status-item {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 16px;
+    }
+
+    .analysis-status-item h4 {
+        font-size: 12px;
+        color: #172b42;
+        margin-bottom: 12px;
+    }
+
+    .analysis-status-item > i {
+        font-size: 23px;
+        color: #0d9488;
+        margin-bottom: 13px;
+    }
+
+    .status-completed {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        background: #dcfce7;
+        color: #166534;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .status-pending {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        background: #fef3c7;
+        color: #92400e;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+
+    /* MEDICAL AI MODULES */
+
+    .dashboard-module-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 23px;
+    }
+
+    .dashboard-module {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        overflow: hidden;
+        transition: 0.3s;
+    }
+
+    .dashboard-module:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 30px #0f172a12;
+    }
+
+    .module-top {
+        position: relative;
+        min-height: 145px;
+        background: linear-gradient(
+            120deg,
+            var(--dark),
+            var(--accent)
+        );
+        color: white;
+        padding: 25px;
+        overflow: hidden;
+    }
+
+    .module-top::after {
+        content: "";
+        position: absolute;
+        width: 180px;
+        height: 180px;
+        border: 1px solid #ffffff25;
+        border-radius: 50%;
+        right: -50px;
+        top: -45px;
+    }
+
+    .module-top > i {
+        position: absolute;
+        right: 25px;
+        top: 30px;
+        font-size: 80px;
+        opacity: 0.25;
+    }
+
+    .module-number {
+        display: inline-block;
+        padding: 6px 10px;
+        background: #ffffff20;
+        border-radius: 7px;
+        font-size: 10px;
+        letter-spacing: 1px;
+        margin-bottom: 17px;
+    }
+
+    .module-top h3 {
+        position: relative;
+        z-index: 2;
+        font-size: 22px;
+        max-width: 80%;
+        line-height: 1.4;
+    }
+
+    .module-body {
+        padding: 25px;
+    }
+
+    .module-body > p {
+        font-size: 13px;
+        color: #64748b;
+        line-height: 1.9;
+        margin-bottom: 20px;
+        min-height: 70px;
+    }
+
+    .module-features {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 22px;
+    }
+
+    .module-features span {
+        padding: 7px 10px;
+        background: var(--soft);
+        color: var(--accent);
+        font-size: 10px;
+        font-weight: 600;
+        border-radius: 7px;
+    }
+
+    .module-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding-top: 18px;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .module-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 12px 17px;
+        border-radius: 9px;
+        background: var(--accent);
+        color: white;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 700;
+        transition: 0.3s;
+    }
+
+    .module-button:hover {
+        color: white;
+        background: var(--dark);
+    }
+
+    .module-waiting {
+        color: #64748b;
+        font-size: 11px;
+    }
+
+
+    /* PRIMARY CLASSIFICATION RESULT */
+
+    .primary-result {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        background: linear-gradient(
+            120deg,
+            #0b192e,
+            #164e63
+        );
+        color: white;
+        padding: 30px;
+        border-radius: 20px;
+        margin-top: 25px;
+    }
+
+    .primary-result h2 {
+        font-size: 24px;
+        margin: 15px 0;
+    }
+
+    .primary-result p {
+        color: #cbd5e1;
+        font-size: 12px;
+        line-height: 1.9;
+    }
+
+    .primary-result-label {
+        font-size: 11px;
+        letter-spacing: 1px;
+        color: #5eead4;
+    }
+
+    .primary-result-value {
+        background: #ffffff10;
+        border: 1px solid #ffffff20;
+        border-radius: 14px;
+        padding: 23px;
+    }
+
+    .primary-result-value strong {
+        display: block;
+        font-size: 25px;
+        color: #5eead4;
+        margin-bottom: 10px;
+    }
+
+    .primary-result-value small {
+        color: #cbd5e1;
+        font-size: 12px;
+    }
+
+    .dashboard-probability-track {
+        height: 9px;
+        border-radius: 20px;
+        background: #ffffff20;
+        overflow: hidden;
+        margin-top: 10px;
+    }
+
+    .dashboard-probability-fill {
+        height: 100%;
+        border-radius: 20px;
+        background: #2dd4bf;
+    }
+
+
+    /* RESEARCH PERFORMANCE */
+
+    .performance-highlight {
+        background: linear-gradient(
+            120deg,
+            #0b192e,
+            #1e3a8a
+        );
+        color: white;
+        border-radius: 20px;
+        padding: 30px;
+        margin-top: 25px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 25px;
+        flex-wrap: wrap;
+    }
+
+    .performance-highlight h2 {
+        font-size: 23px;
+        margin-bottom: 12px;
+    }
+
+    .performance-highlight p {
+        color: #cbd5e1;
+        font-size: 13px;
+        line-height: 1.9;
+        max-width: 650px;
+    }
+
+    .dashboard-chart-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 23px;
+    }
+
+    .dashboard-chart {
+        position: relative;
+        height: 320px;
+    }
+
+
+    /* WORKFLOW */
+
+    .dashboard-workflow {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .workflow-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 23px;
+        text-align: center;
+    }
+
+    .workflow-card > i {
+        color: #0d9488;
+        font-size: 32px;
+        margin-bottom: 18px;
+    }
+
+    .workflow-card h4 {
+        font-size: 14px;
+        margin-bottom: 10px;
+        color: #172b42;
+    }
+
+    .workflow-card p {
+        font-size: 12px;
+        color: #64748b;
+        line-height: 1.8;
+    }
+
+    .workflow-number {
+        width: 32px;
+        height: 32px;
+        background: #0d9488;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+
+    /* RESPONSIVE DESIGN */
+
+    @media (max-width: 1200px) {
+
+        .dashboard-stat-grid,
+        .analysis-status-grid,
+        .dashboard-workflow {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+    }
+
+    @media (max-width: 850px) {
+
+        .upload-layout,
+        .dashboard-module-grid,
+        .dashboard-chart-grid,
+        .primary-result {
+            grid-template-columns: 1fr;
+        }
+
+        .dashboard-hero-content {
+            max-width: 100%;
+        }
+
+        .hero-xray {
+            opacity: 0.12;
+            right: 10px;
+            width: 45%;
+        }
+
+        .dashboard-hero {
+            padding: 30px;
+        }
+
+    }
+
+    @media (max-width: 550px) {
+
+        .dashboard-hero {
+            padding: 25px;
+            min-height: 300px;
+        }
+
+        .dashboard-hero h1 {
+            font-size: 30px;
+        }
+
+        .dashboard-stat-grid,
+        .dashboard-workflow {
+            grid-template-columns: 1fr;
+        }
+
+        .workspace-body {
+            padding: 17px;
+        }
+
+        .workspace-header {
+            padding: 20px;
+        }
+
+        .upload-dropzone {
+            min-height: 290px;
+            padding: 20px;
+        }
+
+        .dashboard-image-viewer {
+            min-height: 240px;
+        }
+
+        .dashboard-chart {
+            height: 280px;
+        }
+
+        .analysis-status-panel {
+            padding: 15px;
+        }
+
+        .module-body {
+            padding: 20px;
+        }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .hero-xray {
+            animation: none;
+        }
+
+        * {
+            scroll-behavior: auto !important;
+        }
+
+    }
+
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+
+<!-- HERO SECTION -->
+
+<section class="dashboard-hero">
+
+    <div class="dashboard-hero-content">
+
+        <span class="dashboard-tag">
+
+            <i class="fa-solid fa-microscope"></i>
+
+            ADVANCED MEDICAL AI RESEARCH
+
+        </span>
+
+        <h1>
+
+            Precision in Imaging.
+
+            <span>Confidence in AI.</span>
+
+        </h1>
+
+        <p>
+
+            A reliable multimodal medical vision-language
+            research framework integrating chest X-ray
+            classification, conformal prediction,
+            medical report retrieval and corruption
+            robustness evaluation.
+
+        </p>
+
+        <a href="#upload-section"
+           class="hero-button">
+
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+
+            {% if has_image %}
+
+                Manage Current X-ray
+
+            {% else %}
+
+                Upload Chest X-ray
+
+            {% endif %}
+
+        </a>
+
+    </div>
+
+
+    <div class="hero-xray">
+
+        <img src="{% static 'corruption_images/original.png' %}"
+             alt="Reference chest radiograph">
+
+        <div class="hero-xray-label">
+
+            <i class="fa-solid fa-x-ray"></i>
+
+            REFERENCE RADIOGRAPH
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- RESEARCH STATISTICS -->
+
+<div class="dashboard-stat-grid">
+
+
+    <div class="dashboard-stat"
+         style="--accent:#0d9488;--soft:#ccfbf1;">
+
+        <div class="dashboard-stat-icon">
+
+            <i class="fa-solid fa-bullseye"></i>
+
+        </div>
+
+        <h2>94.50%</h2>
+
+        <h4>Clean Test Accuracy</h4>
+
+        <p>
+
+            Matched MedCLIP classification accuracy
+            on 618 held-out test images.
+
+        </p>
+
+    </div>
+
+
+    <div class="dashboard-stat"
+         style="--accent:#2563eb;--soft:#dbeafe;">
+
+        <div class="dashboard-stat-icon">
+
+            <i class="fa-solid fa-shield-halved"></i>
+
+        </div>
+
+        <h2>90% / 95%</h2>
+
+        <h4>Conformal Coverage Targets</h4>
+
+        <p>
+
+            Configured prediction-set coverage targets,
+            not guaranteed observed coverage.
+
+        </p>
+
+    </div>
+
+
+    <div class="dashboard-stat"
+         style="--accent:#7c3aed;--soft:#ede9fe;">
+
+        <div class="dashboard-stat-icon">
+
+            <i class="fa-solid fa-file-medical"></i>
+
+        </div>
+
+        <h2>2,673</h2>
+
+        <h4>Medical Reference Reports</h4>
+
+        <p>
+
+            BioMedCLIP-based medical report
+            retrieval reference library.
+
+        </p>
+
+    </div>
+
+
+    <div class="dashboard-stat"
+         style="--accent:#ea580c;--soft:#ffedd5;">
+
+        <div class="dashboard-stat-icon">
+
+            <i class="fa-solid fa-layer-group"></i>
+
+        </div>
+
+        <h2>91.59%</h2>
+
+        <h4>Mean Corrupted Accuracy</h4>
+
+        <p>
+
+            Matched MedCLIP mean test accuracy
+            across twelve corruption conditions.
+
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- ========================================== -->
+<!-- CENTRAL X-RAY UPLOAD SECTION -->
+<!-- ========================================== -->
+
+<div class="dashboard-section-heading"
+     id="upload-section">
+
+    <h2>
+
+        <i class="fa-solid fa-x-ray"
+           style="color:#0d9488;"></i>
+
+        Chest X-ray Analysis Workspace
+
+    </h2>
+
+    <p>
+
+        Upload one chest X-ray and use it across
+        all medical AI analysis modules.
+
+    </p>
+
+</div>
+
+
+<div class="upload-workspace">
+
+
+    <!-- WORKSPACE HEADER -->
+
+    <div class="workspace-header">
+
+        <div>
+
+            <h2>
+
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+
+                Upload Chest X-ray
+
+            </h2>
+
+            <p>
+
+                Central image selection for the entire
+                medical AI research framework.
+
+            </p>
+
+        </div>
+
+
+        {% if has_image %}
+
+        <span class="workspace-status workspace-ready">
+
+            <i class="fa-solid fa-circle-check"></i>
+
+            Shared X-ray Available
+
+        </span>
+
+        {% else %}
+
+        <span class="workspace-status workspace-empty">
+
+            <i class="fa-solid fa-circle-exclamation"></i>
+
+            No X-ray Uploaded
+
+        </span>
+
+        {% endif %}
+
+    </div>
+
+
+    <div class="workspace-body">
+
+        <div class="upload-layout">
+
+
+            <!-- ================================== -->
+            <!-- IMAGE UPLOAD FORM -->
+            <!-- ================================== -->
+
+            <div>
+
+                <form action="{% url 'upload_xray' %}"
+                      method="post"
+                      enctype="multipart/form-data"
+                      class="ai-form"
+                      id="dashboardUploadForm"
+                      data-loading-message="Validating and saving your chest X-ray to the shared analysis workspace.">
+
+                    {% csrf_token %}
+
+
+                    <!-- ACTUAL FILE INPUT -->
+
+                    <input type="file"
+                           name="xray_image"
+                           id="dashboardXrayInput"
+                           class="dashboard-file-input"
+                           accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                           required>
+
+
+                    <!-- DRAG AND DROP SELECTOR -->
+
+                    <div class="upload-dropzone"
+                         id="dashboardDropzone">
+
+                        <div class="upload-cloud-icon">
+
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+
+                        </div>
+
+
+                        {% if has_image %}
+
+                        <h3>Select a Different Chest X-ray</h3>
+
+                        <p>
+
+                            Drag and drop a new chest X-ray
+                            here or browse your computer.
+
+                        </p>
+
+                        {% else %}
+
+                        <h3>Select Your Chest X-ray</h3>
+
+                        <p>
+
+                            Drag and drop your chest X-ray
+                            here or browse your computer
+                            to select an image.
+
+                        </p>
+
+                        {% endif %}
+
+
+                        <button type="button"
+                                class="select-image-button"
+                                id="selectXrayButton">
+
+                            <i class="fa-solid fa-folder-open"></i>
+
+                            Choose Chest X-ray
+
+                        </button>
+
+
+                        <div class="file-format-labels">
+
+                            <span>JPG</span>
+
+                            <span>JPEG</span>
+
+                            <span>PNG</span>
+
+                            <span>Maximum 10 MB</span>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- NEWLY SELECTED IMAGE PREVIEW -->
+
+                    <div class="selected-preview"
+                         id="dashboardSelectedPreview">
+
+                        <div class="preview-heading">
+
+                            <h3>
+
+                                <i class="fa-solid fa-image"></i>
+
+                                Selected Image Preview
+
+                            </h3>
+
+                            <span class="preview-pending">
+
+                                Not Uploaded Yet
+
+                            </span>
+
+                        </div>
+
+
+                        <div class="dashboard-image-viewer">
+
+                            <span class="image-viewer-label">
+
+                                SELECTED RADIOGRAPH
+
+                            </span>
+
+                            <img id="dashboardPreviewImage"
+                                 alt="Selected chest X-ray preview"
+                                 onclick="openImage(this.src)">
+
+                        </div>
+
+
+                        <div class="selected-file-info">
+
+                            <i class="fa-solid fa-file-image"></i>
+
+                            <div>
+
+                                <strong id="selectedFileName">
+
+                                    No file selected
+
+                                </strong>
+
+                                <small id="selectedFileSize"></small>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="preview-actions">
+
+                            <button type="button"
+                                    class="btn btn-secondary"
+                                    id="previewFullScreen">
+
+                                <i class="fa-solid fa-expand"></i>
+
+                                Full Screen
+
+                            </button>
+
+
+                            <button type="button"
+                                    class="btn btn-secondary"
+                                    id="changeSelectedImage">
+
+                                <i class="fa-solid fa-rotate"></i>
+
+                                Change Selection
+
+                            </button>
+
+
+                            <button type="button"
+                                    class="btn remove-image-button"
+                                    id="clearSelectedImage">
+
+                                <i class="fa-solid fa-xmark"></i>
+
+                                Clear
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- VALIDATION MESSAGE -->
+
+                    <div class="upload-error"
+                         id="dashboardUploadError"
+                         role="alert"></div>
+
+
+                    <!-- UPLOAD BUTTON -->
+
+                    <button type="submit"
+                            class="btn btn-primary upload-submit"
+                            id="uploadXrayButton"
+                            disabled>
+
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+
+                        {% if has_image %}
+
+                            Replace Current X-ray
+
+                        {% else %}
+
+                            Upload and Start Analysis
+
+                        {% endif %}
+
+                    </button>
+
+
+                    {% if has_image %}
+
+                    <div class="alert alert-warning"
+                         style="margin-top:18px;margin-bottom:0;">
+
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+
+                        <div>
+
+                            Uploading a different X-ray will
+                            replace the current image and
+                            clear its previous analysis results.
+
+                        </div>
+
+                    </div>
+
+                    {% endif %}
+
+                </form>
+
+            </div>
+
+
+            <!-- ================================== -->
+            <!-- CURRENT SHARED IMAGE -->
+            <!-- ================================== -->
+
+            {% if has_image %}
+
+            <div class="current-image-panel">
+
+                <span class="current-image-status">
+
+                    <i class="fa-solid fa-circle-check"></i>
+
+                    Available Across All Modules
+
+                </span>
+
+
+                <h3>Current Shared Chest X-ray</h3>
+
+
+                <div class="dashboard-image-viewer">
+
+                    <span class="image-viewer-label">
+
+                        CURRENT RADIOGRAPH
+
+                    </span>
+
+                    <img src="{{ image_preview }}"
+                         id="currentSharedXray"
+                         alt="Current shared chest X-ray"
+                         onclick="openImage(this.src)">
+
+                </div>
+
+
+                <div class="selected-file-info">
+
+                    <i class="fa-solid fa-file-image"></i>
+
+                    <div>
+
+                        <strong>{{ image_name }}</strong>
+
+                        <small>
+
+                            Stored in the current analysis session
+
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <div class="preview-actions">
+
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            onclick="openImage(document.getElementById('currentSharedXray').src)">
+
+                        <i class="fa-solid fa-expand"></i>
+
+                        Full Screen
+
+                    </button>
+
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            id="replaceCurrentImage">
+
+                        <i class="fa-solid fa-rotate"></i>
+
+                        Change X-ray
+
+                    </button>
+
+
+                    <form action="{% url 'remove_xray' %}"
+                          method="post"
+                          onsubmit="return confirm('Remove the current X-ray and all its saved analysis results?');">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="btn remove-image-button">
+
+                            <i class="fa-solid fa-trash"></i>
+
+                            Remove X-ray
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+
+                <div class="alert alert-success"
+                     style="margin-top:20px;margin-bottom:0;">
+
+                    <i class="fa-solid fa-circle-check"></i>
+
+                    <div>
+
+                        <strong>X-ray Successfully Uploaded</strong>
+
+                        <p style="margin-top:7px;">
+
+                            Classification, conformal prediction,
+                            report retrieval and robustness
+                            analysis can now use this image.
+
+                            No additional upload is required.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            {% else %}
+
+
+            <!-- UPLOAD INSTRUCTIONS -->
+
+            <div class="upload-instructions">
+
+                <div class="instruction-icon">
+
+                    <i class="fa-solid fa-circle-info"></i>
+
+                </div>
+
+                <h3>Upload Once. Analyze Everywhere.</h3>
+
+                <p>
+
+                    The selected chest X-ray becomes the
+                    common input for all four medical AI
+                    analysis modules.
+
+                </p>
+
+
+                <div class="instruction-step">
+
+                    <div class="instruction-number">1</div>
+
+                    <div>
+
+                        <h4>Select Chest X-ray</h4>
+
+                        <p>
+
+                            Choose a JPG, JPEG or PNG image
+                            from your computer.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="instruction-step">
+
+                    <div class="instruction-number">2</div>
+
+                    <div>
+
+                        <h4>Preview and Upload</h4>
+
+                        <p>
+
+                            Verify the selected image and
+                            click Upload and Start Analysis.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="instruction-step">
+
+                    <div class="instruction-number">3</div>
+
+                    <div>
+
+                        <h4>Choose an Analysis Module</h4>
+
+                        <p>
+
+                            Open classification, conformal
+                            prediction, report retrieval or
+                            robustness analysis.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="instruction-step">
+
+                    <div class="instruction-number">4</div>
+
+                    <div>
+
+                        <h4>Explore Research Results</h4>
+
+                        <p>
+
+                            Run each analysis using the
+                            same uploaded image and view
+                            its results.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="privacy-note">
+
+                    <i class="fa-solid fa-lock"></i>
+
+                    Use de-identified research images.
+                    Avoid uploading radiographs containing
+                    personal patient information.
+
+                </div>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- ================================== -->
+        <!-- SHARED ANALYSIS STATUS -->
+        <!-- ================================== -->
+
+        {% if has_image %}
+
+        <div class="analysis-status-panel">
+
+            <h3>
+
+                <i class="fa-solid fa-list-check"
+                   style="color:#0d9488;"></i>
+
+                Current X-ray Analysis Progress
+
+            </h3>
+
+
+            <div class="analysis-status-grid">
+
+
+                <div class="analysis-status-item">
+
+                    <i class="fa-solid fa-brain"></i>
+
+                    <h4>Classification</h4>
+
+                    {% if analysis_status.classification %}
+
+                    <span class="status-completed">
+
+                        <i class="fa-solid fa-check"></i>
+
+                        Completed
+
+                    </span>
+
+                    {% else %}
+
+                    <span class="status-pending">
+
+                        <i class="fa-solid fa-clock"></i>
+
+                        Pending
+
+                    </span>
+
+                    {% endif %}
+
+                </div>
+
+
+                <div class="analysis-status-item">
+
+                    <i class="fa-solid fa-shield-halved"></i>
+
+                    <h4>Conformal Prediction</h4>
+
+                    {% if analysis_status.conformal %}
+
+                    <span class="status-completed">
+
+                        <i class="fa-solid fa-check"></i>
+
+                        Completed
+
+                    </span>
+
+                    {% else %}
+
+                    <span class="status-pending">
+
+                        <i class="fa-solid fa-clock"></i>
+
+                        Pending
+
+                    </span>
+
+                    {% endif %}
+
+                </div>
+
+
+                <div class="analysis-status-item">
+
+                    <i class="fa-solid fa-file-medical"></i>
+
+                    <h4>Report Retrieval</h4>
+
+                    {% if analysis_status.retrieval %}
+
+                    <span class="status-completed">
+
+                        <i class="fa-solid fa-check"></i>
+
+                        Completed
+
+                    </span>
+
+                    {% else %}
+
+                    <span class="status-pending">
+
+                        <i class="fa-solid fa-clock"></i>
+
+                        Pending
+
+                    </span>
+
+                    {% endif %}
+
+                </div>
+
+
+                <div class="analysis-status-item">
+
+                    <i class="fa-solid fa-layer-group"></i>
+
+                    <h4>Corruption Robustness</h4>
+
+                    {% if analysis_status.robustness %}
+
+                    <span class="status-completed">
+
+                        <i class="fa-solid fa-check"></i>
+
+                        Completed
+
+                    </span>
+
+                    {% else %}
+
+                    <span class="status-pending">
+
+                        <i class="fa-solid fa-clock"></i>
+
+                        Pending
+
+                    </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<!-- ========================================== -->
+<!-- CLASSIFICATION RESULT SUMMARY -->
+<!-- ========================================== -->
+
+{% if has_image and classification_result %}
+
+<div class="primary-result">
+
+    <div>
+
+        <span class="primary-result-label">
+
+            <i class="fa-solid fa-circle-check"></i>
+
+            CLASSIFICATION COMPLETED
+
+        </span>
+
+        <h2>Current X-ray Classification</h2>
+
+        <p>
+
+            Primary model prediction generated by
+            Matched MedCLIP for the currently selected
+            chest X-ray.
+
+        </p>
+
+
+        <a href="{% url 'classification' %}"
+           class="hero-button"
+           style="margin-top:20px;">
+
+            View Complete Classification
+
+            <i class="fa-solid fa-arrow-right"></i>
+
+        </a>
+
+    </div>
+
+
+    <div class="primary-result-value">
+
+        <small>Primary Model Prediction</small>
+
+        <strong style="margin-top:10px;">
+
+            {{ classification_result.primary_prediction.predicted_class }}
+
+        </strong>
+
+        <small>
+
+            Model Confidence:
+
+            {{ classification_result.primary_prediction.confidence|floatformat:2 }}%
+
+        </small>
+
+        <div class="dashboard-probability-track">
+
+            <div class="dashboard-probability-fill"
+                 style="width:{{ classification_result.primary_prediction.confidence|floatformat:'2u' }}%;">
+
+            </div>
+
+        </div>
+
+
+        <p style="margin-top:18px;">
+
+            Model agreement:
+
+            <strong style="display:inline;font-size:14px;">
+
+                {{ classification_result.consensus.agreement_percentage|floatformat:2 }}%
+
+            </strong>
+
+        </p>
+
+        <p style="margin-top:12px;">
+
+            Model predictions are research outputs,
+            not confirmed clinical diagnoses.
+
+        </p>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+
+<!-- ========================================== -->
+<!-- MEDICAL AI ANALYSIS MODULES -->
+<!-- ========================================== -->
+
+<div class="dashboard-section-heading"
+     id="analysis-modules">
+
+    <h2>Medical AI Analysis Modules</h2>
+
+    <p>
+
+        {% if has_image %}
+
+            All modules are ready to analyze
+
+            <strong>{{ image_name }}</strong>.
+
+            Select a module to continue.
+
+        {% else %}
+
+            Upload a chest X-ray using the workspace
+            above to begin medical AI analysis.
+
+        {% endif %}
+
+    </p>
+
+</div>
+
+
+<div class="dashboard-module-grid">
+
+
+    <!-- CLASSIFICATION MODULE -->
+
+    <div class="dashboard-module"
+         style="--accent:#0d9488;--dark:#134e4a;--soft:#ccfbf1;">
+
+        <div class="module-top">
+
+            <span class="module-number">MODULE 01</span>
+
+            <h3>Chest X-ray Classification</h3>
+
+            <i class="fa-solid fa-brain"></i>
+
+        </div>
+
+
+        <div class="module-body">
+
+            <p>
+
+                Classify the selected chest X-ray as
+                Normal or Pneumonia using four trained
+                classification models and compare
+                their predictions and probabilities.
+
+            </p>
+
+
+            <div class="module-features">
+
+                <span>BioMedCLIP</span>
+
+                <span>MedCLIP</span>
+
+                <span>ResNet50</span>
+
+                <span>DenseNet121</span>
+
+            </div>
+
+
+            <div class="module-footer">
+
+                {% if has_image %}
+
+                <a href="{% url 'classification' %}"
+                   class="module-button">
+
+                    {% if analysis_status.classification %}
+
+                        View Results
+
+                    {% else %}
+
+                        Open Classification
+
+                    {% endif %}
+
+                    <i class="fa-solid fa-arrow-right"></i>
+
+                </a>
+
+
+                {% if analysis_status.classification %}
+
+                <span class="status-completed">
+
+                    <i class="fa-solid fa-check"></i>
+
+                    Completed
+
+                </span>
+
+                {% else %}
+
+                <span class="module-waiting">
+
+                    <i class="fa-solid fa-circle-check"></i>
+
+                    Image Ready
+
+                </span>
+
+                {% endif %}
+
+
+                {% else %}
+
+                <a href="#upload-section"
+                   class="module-button">
+
+                    <i class="fa-solid fa-upload"></i>
+
+                    Upload X-ray First
+
+                </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- CONFORMAL PREDICTION MODULE -->
+
+    <div class="dashboard-module"
+         style="--accent:#2563eb;--dark:#1e3a8a;--soft:#dbeafe;">
+
+        <div class="module-top">
+
+            <span class="module-number">MODULE 02</span>
+
+            <h3>Conformal Prediction</h3>
+
+            <i class="fa-solid fa-shield-halved"></i>
+
+        </div>
+
+
+        <div class="module-body">
+
+            <p>
+
+                Quantify prediction uncertainty using
+                conformal prediction sets at 90% and
+                95% target coverage levels across
+                the four classification models.
+
+            </p>
+
+
+            <div class="module-features">
+
+                <span>MAPIE</span>
+
+                <span>TorchCP</span>
+
+                <span>Randomized APS</span>
+
+                <span>Uncertainty</span>
+
+            </div>
+
+
+            <div class="module-footer">
+
+                {% if has_image %}
+
+                <a href="{% url 'conformal' %}"
+                   class="module-button">
+
+                    {% if analysis_status.conformal %}
+
+                        View Results
+
+                    {% else %}
+
+                        Open Conformal Prediction
+
+                    {% endif %}
+
+                    <i class="fa-solid fa-arrow-right"></i>
+
+                </a>
+
+
+                {% if analysis_status.conformal %}
+
+                <span class="status-completed">
+
+                    <i class="fa-solid fa-check"></i>
+
+                    Completed
+
+                </span>
+
+                {% else %}
+
+                <span class="module-waiting">
+
+                    <i class="fa-solid fa-circle-check"></i>
+
+                    Image Ready
+
+                </span>
+
+                {% endif %}
+
+
+                {% else %}
+
+                <a href="#upload-section"
+                   class="module-button">
+
+                    <i class="fa-solid fa-upload"></i>
+
+                    Upload X-ray First
+
+                </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- REPORT RETRIEVAL MODULE -->
+
+    <div class="dashboard-module"
+         style="--accent:#7c3aed;--dark:#4c1d95;--soft:#ede9fe;">
+
+        <div class="module-top">
+
+            <span class="module-number">MODULE 03</span>
+
+            <h3>Medical Report Retrieval</h3>
+
+            <i class="fa-solid fa-file-medical"></i>
+
+        </div>
+
+
+        <div class="module-body">
+
+            <p>
+
+                Retrieve the five most similar existing
+                medical reference reports using
+                BioMedCLIP image-text embeddings
+                and cosine similarity ranking.
+
+            </p>
+
+
+            <div class="module-features">
+
+                <span>BioMedCLIP</span>
+
+                <span>512-D Embeddings</span>
+
+                <span>Cosine Similarity</span>
+
+                <span>Top 5 Reports</span>
+
+            </div>
+
+
+            <div class="module-footer">
+
+                {% if has_image %}
+
+                <a href="{% url 'retrieve_reports' %}"
+                   class="module-button">
+
+                    {% if analysis_status.retrieval %}
+
+                        View Reports
+
+                    {% else %}
+
+                        Open Report Retrieval
+
+                    {% endif %}
+
+                    <i class="fa-solid fa-arrow-right"></i>
+
+                </a>
+
+
+                {% if analysis_status.retrieval %}
+
+                <span class="status-completed">
+
+                    <i class="fa-solid fa-check"></i>
+
+                    Completed
+
+                </span>
+
+                {% else %}
+
+                <span class="module-waiting">
+
+                    <i class="fa-solid fa-circle-check"></i>
+
+                    Image Ready
+
+                </span>
+
+                {% endif %}
+
+
+                {% else %}
+
+                <a href="#upload-section"
+                   class="module-button">
+
+                    <i class="fa-solid fa-upload"></i>
+
+                    Upload X-ray First
+
+                </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ROBUSTNESS MODULE -->
+
+    <div class="dashboard-module"
+         style="--accent:#ea580c;--dark:#9a3412;--soft:#ffedd5;">
+
+        <div class="module-top">
+
+            <span class="module-number">MODULE 04</span>
+
+            <h3>Corruption Robustness</h3>
+
+            <i class="fa-solid fa-layer-group"></i>
+
+        </div>
+
+
+        <div class="module-body">
+
+            <p>
+
+                Evaluate classification stability under
+                Gaussian noise, Gaussian blur,
+                reduced brightness and reduced contrast
+                at three severity levels.
+
+            </p>
+
+
+            <div class="module-features">
+
+                <span>4 Corruption Types</span>
+
+                <span>3 Severity Levels</span>
+
+                <span>12 Corrupted Images</span>
+
+                <span>52 Predictions</span>
+
+            </div>
+
+
+            <div class="module-footer">
+
+                {% if has_image %}
+
+                <a href="{% url 'robustness' %}"
+                   class="module-button">
+
+                    {% if analysis_status.robustness %}
+
+                        View Results
+
+                    {% else %}
+
+                        Open Robustness Analysis
+
+                    {% endif %}
+
+                    <i class="fa-solid fa-arrow-right"></i>
+
+                </a>
+
+
+                {% if analysis_status.robustness %}
+
+                <span class="status-completed">
+
+                    <i class="fa-solid fa-check"></i>
+
+                    Completed
+
+                </span>
+
+                {% else %}
+
+                <span class="module-waiting">
+
+                    <i class="fa-solid fa-circle-check"></i>
+
+                    Image Ready
+
+                </span>
+
+                {% endif %}
+
+
+                {% else %}
+
+                <a href="#upload-section"
+                   class="module-button">
+
+                    <i class="fa-solid fa-upload"></i>
+
+                    Upload X-ray First
+
+                </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ========================================== -->
+<!-- RESEARCH PERFORMANCE MODULE -->
+<!-- ========================================== -->
+
+<div class="performance-highlight">
+
+    <div>
+
+        <h2>
+
+            <i class="fa-solid fa-chart-line"></i>
+
+            Research Performance Dashboard
+
+        </h2>
+
+        <p>
+
+            Explore classification performance,
+            conformal prediction coverage, model
+            calibration, corruption robustness,
+            consensus evaluation and experimental
+            research graphs.
+
+            No X-ray upload is required for this module.
+
+        </p>
+
+    </div>
+
+
+    <a href="{% url 'performance' %}"
+       class="hero-button">
+
+        View Research Performance
+
+        <i class="fa-solid fa-arrow-right"></i>
+
+    </a>
+
+</div>
+
+
+<!-- ========================================== -->
+<!-- MODEL PERFORMANCE CHARTS -->
+<!-- ========================================== -->
+
+{% if models %}
+
+<div class="dashboard-section-heading">
+
+    <h2>Classification Model Performance</h2>
+
+    <p>
+
+        Previously evaluated classification performance
+        on the held-out research test dataset.
+
+        These results are independent of the currently
+        uploaded X-ray.
+
+    </p>
+
+</div>
+
+
+<div class="dashboard-chart-grid">
+
+
+    <!-- ACCURACY CHART -->
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-chart-column"></i>
+
+            Model Accuracy Comparison
+
+        </div>
+
+        <div class="dashboard-chart">
+
+            <canvas id="dashboardAccuracyChart"></canvas>
+
+        </div>
+
+    </div>
+
+
+    <!-- CLASSIFICATION METRICS -->
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-chart-simple"></i>
+
+            Classification Metrics
+
+        </div>
+
+        <div class="dashboard-chart">
+
+            <canvas id="dashboardMetricsChart"></canvas>
+
+        </div>
+
+    </div>
+
+
+    <!-- AUROC CHART -->
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-chart-column"></i>
+
+            AUROC Comparison
+
+        </div>
+
+        <div class="dashboard-chart">
+
+            <canvas id="dashboardAurocChart"></canvas>
+
+        </div>
+
+    </div>
+
+
+    <!-- CALIBRATION CHART -->
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-chart-column"></i>
+
+            Expected Calibration Error
+
+        </div>
+
+        <div class="dashboard-chart">
+
+            <canvas id="dashboardCalibrationChart"></canvas>
+
+        </div>
+
+        <p style="font-size:11px;color:#64748b;margin-top:15px;">
+
+            Lower expected calibration error indicates
+            better calibration according to this metric.
+
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- MODEL PERFORMANCE TABLE -->
+
+<div class="card">
+
+    <div class="card-title">
+
+        <i class="fa-solid fa-table"></i>
+
+        Classification Model Comparison
+
+    </div>
+
+
+    <div class="table-responsive">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Model</th>
+
+                    <th>Accuracy</th>
+
+                    <th>Precision</th>
+
+                    <th>Recall</th>
+
+                    <th>F1 Score</th>
+
+                    <th>AUROC</th>
+
+                    <th>ECE</th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody id="dashboardModelTable">
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+{{ models|json_script:"dashboardModelData" }}
+
+{% endif %}
+
+
+<!-- ========================================== -->
+<!-- RESEARCH WORKFLOW -->
+<!-- ========================================== -->
+
+<div class="dashboard-section-heading">
+
+    <h2>How the Framework Works</h2>
+
+    <p>
+
+        A centralized medical image analysis workflow
+        designed to avoid repeated image uploads.
+
+    </p>
+
+</div>
+
+
+<div class="card">
+
+    <div class="dashboard-workflow">
+
+
+        <div class="workflow-card">
+
+            <div class="workflow-number">1</div>
+
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+
+            <h4>Image Upload</h4>
+
+            <p>
+
+                Select and upload a chest X-ray
+                from the dashboard.
+
+            </p>
+
+        </div>
+
+
+        <div class="workflow-card">
+
+            <div class="workflow-number">2</div>
+
+            <i class="fa-solid fa-database"></i>
+
+            <h4>Shared Image Session</h4>
+
+            <p>
+
+                Maintain a common image reference
+                for all analysis modules.
+
+            </p>
+
+        </div>
+
+
+        <div class="workflow-card">
+
+            <div class="workflow-number">3</div>
+
+            <i class="fa-solid fa-brain"></i>
+
+            <h4>Medical AI Analysis</h4>
+
+            <p>
+
+                Run the required medical AI module
+                using the selected image.
+
+            </p>
+
+        </div>
+
+
+        <div class="workflow-card">
+
+            <div class="workflow-number">4</div>
+
+            <i class="fa-solid fa-chart-line"></i>
+
+            <h4>Research Results</h4>
+
+            <p>
+
+                Explore predictions, uncertainty,
+                reference reports and robustness.
+
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- RESEARCH DISCLAIMER -->
+
+<div class="alert alert-warning"
+     style="margin-top:25px;">
+
+    <i class="fa-solid fa-triangle-exclamation"></i>
+
+    <div>
+
+        <strong>Research Use Only</strong>
+
+        <p>
+
+            MedVision AI is a research prototype
+            developed to investigate medical
+            vision-language models, uncertainty
+            estimation and corruption robustness.
+
+            Its predictions and retrieved reports
+            are not clinically validated diagnoses
+            and must not replace professional
+            medical assessment.
+
+        </p>
+
+    </div>
+
+</div>
+
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+
+(function () {
+
+    // ==========================================
+    // IMAGE UPLOAD ELEMENTS
+    // ==========================================
+
+    const fileInput = document.getElementById(
+        "dashboardXrayInput"
+    );
+
+    const dropzone = document.getElementById(
+        "dashboardDropzone"
+    );
+
+    const selectedPreview = document.getElementById(
+        "dashboardSelectedPreview"
+    );
+
+    const previewImage = document.getElementById(
+        "dashboardPreviewImage"
+    );
+
+    const fileName = document.getElementById(
+        "selectedFileName"
+    );
+
+    const fileSize = document.getElementById(
+        "selectedFileSize"
+    );
+
+    const uploadButton = document.getElementById(
+        "uploadXrayButton"
+    );
+
+    const errorBox = document.getElementById(
+        "dashboardUploadError"
+    );
+
+    const uploadForm = document.getElementById(
+        "dashboardUploadForm"
+    );
+
+    const selectButton = document.getElementById(
+        "selectXrayButton"
+    );
+
+    const changeButton = document.getElementById(
+        "changeSelectedImage"
+    );
+
+    const clearButton = document.getElementById(
+        "clearSelectedImage"
+    );
+
+    const fullScreenButton = document.getElementById(
+        "previewFullScreen"
+    );
+
+    const replaceCurrentButton = document.getElementById(
+        "replaceCurrentImage"
+    );
+
+
+    const MAX_FILE_SIZE = 10 * 1024 * 1024;
+
+    let validSelection = false;
+
+    let currentObjectURL = null;
+
+
+    // ==========================================
+    // SHOW AND CLEAR ERRORS
+    // ==========================================
+
+    function showError(message) {
+
+        errorBox.textContent = message;
+
+        errorBox.style.display = "block";
+
+    }
+
+
+    function clearError() {
+
+        errorBox.textContent = "";
+
+        errorBox.style.display = "none";
+
+    }
+
+
+    // ==========================================
+    // FORMAT FILE SIZE
+    // ==========================================
+
+    function formatFileSize(bytes) {
+
+        if (bytes < 1024) {
+
+            return bytes + " Bytes";
+
+        }
+
+        if (bytes < 1024 * 1024) {
+
+            return (bytes / 1024).toFixed(2) + " KB";
+
+        }
+
+        return (
+
+            bytes / (1024 * 1024)
+
+        ).toFixed(2) + " MB";
+
+    }
+
+
+    // ==========================================
+    // CLEAR IMAGE PREVIEW
+    // ==========================================
+
+    function clearSelection() {
+
+        validSelection = false;
+
+        fileInput.value = "";
+
+        if (currentObjectURL) {
+
+            URL.revokeObjectURL(currentObjectURL);
+
+            currentObjectURL = null;
+
+        }
+
+        previewImage.removeAttribute("src");
+
+        fileName.textContent = "No file selected";
+
+        fileSize.textContent = "";
+
+        selectedPreview.style.display = "none";
+
+        dropzone.style.display = "flex";
+
+        uploadButton.disabled = true;
+
+        clearError();
+
+    }
+
+
+    // ==========================================
+    // VALIDATE SELECTED FILE
+    // ==========================================
+
+    function validateFile(file) {
+
+        if (!file) {
+
+            return "Please select a chest X-ray image.";
+
+        }
+
+        const allowedTypes = [
+
+            "image/jpeg",
+
+            "image/png"
+
+        ];
+
+        const allowedExtension = /\.(jpg|jpeg|png)$/i.test(
+            file.name
+        );
+
+        if (!allowedExtension) {
+
+            return "Only JPG, JPEG and PNG images are supported.";
+
+        }
+
+        if (file.type && !allowedTypes.includes(file.type)) {
+
+            return "Please select a valid JPEG or PNG image.";
+
+        }
+
+        if (file.size > MAX_FILE_SIZE) {
+
+            return "Image size must not exceed 10 MB.";
+
+        }
+
+        if (file.size === 0) {
+
+            return "The selected file is empty.";
+
+        }
+
+        return null;
+
+    }
+
+
+    // ==========================================
+    // DISPLAY SELECTED IMAGE
+    // ==========================================
+
+    function displaySelectedImage(file) {
+
+        clearError();
+
+        validSelection = false;
+
+        uploadButton.disabled = true;
+
+
+        const validationError = validateFile(file);
+
+        if (validationError) {
+
+            clearSelection();
+
+            showError(validationError);
+
+            return;
+
+        }
+
+
+        if (currentObjectURL) {
+
+            URL.revokeObjectURL(currentObjectURL);
+
+        }
+
+
+        const objectURL = URL.createObjectURL(file);
+
+        currentObjectURL = objectURL;
+
+
+        previewImage.onload = function () {
+
+            if (currentObjectURL !== objectURL) {
+
+                return;
+
+            }
+
+
+            const pixels = (
+
+                previewImage.naturalWidth *
+
+                previewImage.naturalHeight
+
+            );
+
+
+            if (pixels > 20000000) {
+
+                clearSelection();
+
+                showError(
+
+                    "Image resolution exceeds the supported 20-megapixel limit."
+
+                );
+
+                return;
+
+            }
+
+
+            fileName.textContent = file.name;
+
+            fileSize.textContent = formatFileSize(file.size);
+
+
+            dropzone.style.display = "none";
+
+            selectedPreview.style.display = "block";
+
+            validSelection = true;
+
+            uploadButton.disabled = false;
+
+        };
+
+
+        previewImage.onerror = function () {
+
+            if (currentObjectURL !== objectURL) {
+
+                return;
+
+            }
+
+            clearSelection();
+
+            showError(
+
+                "The selected file could not be opened as an image."
+
+            );
+
+        };
+
+
+        previewImage.src = objectURL;
+
+    }
+
+
+    // ==========================================
+    // OPEN FILE SELECTOR
+    // ==========================================
+
+    selectButton.addEventListener("click", function (event) {
+
+        event.stopPropagation();
+
+        fileInput.click();
+
+    });
+
+
+    dropzone.addEventListener("click", function () {
+
+        fileInput.click();
+
+    });
+
+
+    changeButton.addEventListener("click", function () {
+
+        fileInput.click();
+
+    });
+
+
+    if (replaceCurrentButton) {
+
+        replaceCurrentButton.addEventListener(
+
+            "click",
+
+            function () {
+
+                fileInput.click();
+
+            }
+
+        );
+
+    }
+
+
+    // ==========================================
+    // FILE INPUT CHANGE
+    // ==========================================
+
+    fileInput.addEventListener("change", function () {
+
+        const file = this.files[0];
+
+        if (file) {
+
+            displaySelectedImage(file);
+
+        } else {
+
+            clearSelection();
+
+        }
+
+    });
+
+
+    // ==========================================
+    // DRAG AND DROP
+    // ==========================================
+
+    ["dragenter", "dragover"].forEach(function (eventName) {
+
+        dropzone.addEventListener(eventName, function (event) {
+
+            event.preventDefault();
+
+            event.stopPropagation();
+
+            dropzone.classList.add("drag-active");
+
+        });
+
+    });
+
+
+    ["dragleave", "drop"].forEach(function (eventName) {
+
+        dropzone.addEventListener(eventName, function (event) {
+
+            event.preventDefault();
+
+            event.stopPropagation();
+
+            dropzone.classList.remove("drag-active");
+
+        });
+
+    });
+
+
+    dropzone.addEventListener("drop", function (event) {
+
+        const files = event.dataTransfer.files;
+
+
+        if (!files || files.length === 0) {
+
+            return;
+
+        }
+
+
+        if (files.length > 1) {
+
+            showError(
+
+                "Please select only one chest X-ray at a time."
+
+            );
+
+            return;
+
+        }
+
+
+        const file = files[0];
+
+        const validationError = validateFile(file);
+
+
+        if (validationError) {
+
+            clearSelection();
+
+            showError(validationError);
+
+            return;
+
+        }
+
+
+        try {
+
+            const transfer = new DataTransfer();
+
+            transfer.items.add(file);
+
+            fileInput.files = transfer.files;
+
+            displaySelectedImage(file);
+
+        } catch (error) {
+
+            clearSelection();
+
+            showError(
+
+                "Drag and drop is unavailable in this browser. Please use Choose Chest X-ray."
+
+            );
+
+        }
+
+    });
+
+
+    // ==========================================
+    // CLEAR AND FULL SCREEN
+    // ==========================================
+
+    clearButton.addEventListener("click", function () {
+
+        clearSelection();
+
+    });
+
+
+    fullScreenButton.addEventListener("click", function () {
+
+        if (validSelection && previewImage.src) {
+
+            openImage(previewImage.src);
+
+        }
+
+    });
+
+
+    // ==========================================
+    // UPLOAD FORM VALIDATION
+    // ==========================================
+
+    uploadForm.addEventListener(
+
+        "submit",
+
+        function (event) {
+
+            if (!validSelection || !fileInput.files.length) {
+
+                event.preventDefault();
+
+                showError(
+
+                    "Please select a valid chest X-ray before uploading."
+
+                );
+
+                return;
+
+            }
+
+
+            const validationError = validateFile(
+
+                fileInput.files[0]
+
+            );
+
+
+            if (validationError) {
+
+                event.preventDefault();
+
+                showError(validationError);
+
+                return;
+
+            }
+
+        },
+
+        true
+
+    );
+
+
+    // ==========================================
+    // RESTORE BUTTON AFTER BROWSER NAVIGATION
+    // ==========================================
+
+    window.addEventListener("pageshow", function () {
+
+        uploadButton.disabled = !validSelection;
+
+    });
+
+
+    // ==========================================
+    // RESEARCH PERFORMANCE DATA
+    // ==========================================
+
+    const modelDataElement = document.getElementById(
+
+        "dashboardModelData"
+
+    );
+
+
+    if (!modelDataElement) {
+
+        return;
+
+    }
+
+
+    let dashboardModels;
+
+
+    try {
+
+        dashboardModels = JSON.parse(
+
+            modelDataElement.textContent
+
+        );
+
+    } catch (error) {
+
+        console.error(
+
+            "Unable to read research model data:",
+
+            error
+
+        );
+
+        return;
+
+    }
+
+
+    if (!Array.isArray(dashboardModels) ||
+
+        dashboardModels.length === 0) {
+
+        return;
+
+    }
+
+
+    // ==========================================
+    // MODEL PERFORMANCE HELPERS
+    // ==========================================
+
+    const dashboardColors = [
+
+        "#2563eb",
+
+        "#0d9488",
+
+        "#ea580c",
+
+        "#7c3aed"
+
+    ];
+
+
+    function numericValue(value) {
+
+        if (
+
+            value === null ||
+
+            value === undefined ||
+
+            value === ""
+
+        ) {
+
+            return null;
+
+        }
+
+
+        const result = Number(value);
+
+
+        return Number.isFinite(result)
+
+            ? result
+
+            : null;
+
+    }
+
+
+    function percentValue(value) {
+
+        const result = numericValue(value);
+
+
+        if (result === null) {
+
+            return null;
+
+        }
+
+
+        return result * 100;
+
+    }
+
+
+    function percentText(value) {
+
+        const result = percentValue(value);
+
+
+        return result === null
+
+            ? "—"
+
+            : result.toFixed(2) + "%";
+
+    }
+
+
+    function decimalText(value) {
+
+        const result = numericValue(value);
+
+
+        return result === null
+
+            ? "—"
+
+            : result.toFixed(4);
+
+    }
+
+
+    const dashboardModelNames = dashboardModels.map(
+
+        model => model.model_name || model.model
+
+    );
+
+
+    // ==========================================
+    // GENERATE PERFORMANCE TABLE
+    // ==========================================
+
+    const modelTable = document.getElementById(
+
+        "dashboardModelTable"
+
+    );
+
+
+    if (modelTable) {
+
+        dashboardModels.forEach(function (model) {
+
+            const row = document.createElement("tr");
+
+
+            const values = [
+
+                model.model_name || model.model,
+
+                percentText(model.accuracy),
+
+                percentText(model.precision),
+
+                percentText(model.recall),
+
+                percentText(model.f1_score),
+
+                decimalText(model.auroc),
+
+                decimalText(model.ece_15_bins)
+
+            ];
+
+
+            values.forEach(function (value, index) {
+
+                const cell = document.createElement("td");
+
+                cell.textContent = value;
+
+
+                if (index === 0) {
+
+                    cell.style.fontWeight = "700";
+
+                }
+
+
+                row.appendChild(cell);
+
+            });
+
+
+            modelTable.appendChild(row);
+
+        });
+
+    }
+
+
+    // ==========================================
+    // CHECK CHART.JS
+    // ==========================================
+
+    if (typeof Chart === "undefined") {
+
+        console.warn("Chart.js is unavailable.");
+
+        return;
+
+    }
+
+
+    // ==========================================
+    // COMMON CHART OPTIONS
+    // ==========================================
+
+    function dashboardChartOptions(
+
+        yTitle,
+
+        maxValue,
+
+        showLegend = true
+
+    ) {
+
+        return {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            plugins: {
+
+                legend: {
+
+                    display: showLegend,
+
+                    position: "bottom"
+
+                }
+
+            },
+
+            scales: {
+
+                y: {
+
+                    beginAtZero: true,
+
+                    max: maxValue,
+
+                    title: {
+
+                        display: true,
+
+                        text: yTitle
+
+                    }
+
+                },
+
+                x: {
+
+                    grid: {
+
+                        display: false
+
+                    }
+
+                }
+
+            }
+
+        };
+
+    }
+
+
+    function createDashboardChart(
+
+        id,
+
+        datasets,
+
+        options
+
+    ) {
+
+        const canvas = document.getElementById(id);
+
+
+        if (!canvas) {
+
+            return;
+
+        }
+
+
+        new Chart(canvas, {
+
+            type: "bar",
+
+            data: {
+
+                labels: dashboardModelNames,
+
+                datasets: datasets
+
+            },
+
+            options: options
+
+        });
+
+    }
+
+
+    // ==========================================
+    // ACCURACY CHART
+    // ==========================================
+
+    createDashboardChart(
+
+        "dashboardAccuracyChart",
+
+        [
+
+            {
+
+                label: "Accuracy (%)",
+
+                data: dashboardModels.map(
+
+                    model => percentValue(model.accuracy)
+
+                ),
+
+                backgroundColor: dashboardColors,
+
+                borderRadius: 8,
+
+                maxBarThickness: 65
+
+            }
+
+        ],
+
+        dashboardChartOptions(
+
+            "Accuracy (%)",
+
+            100,
+
+            false
+
+        )
+
+    );
+
+
+    // ==========================================
+    // CLASSIFICATION METRICS CHART
+    // ==========================================
+
+    createDashboardChart(
+
+        "dashboardMetricsChart",
+
+        [
+
+            {
+
+                label: "Precision",
+
+                data: dashboardModels.map(
+
+                    model => percentValue(model.precision)
+
+                ),
+
+                backgroundColor: "#2563eb",
+
+                borderRadius: 5
+
+            },
+
+            {
+
+                label: "Recall",
+
+                data: dashboardModels.map(
+
+                    model => percentValue(model.recall)
+
+                ),
+
+                backgroundColor: "#0d9488",
+
+                borderRadius: 5
+
+            },
+
+            {
+
+                label: "F1 Score",
+
+                data: dashboardModels.map(
+
+                    model => percentValue(model.f1_score)
+
+                ),
+
+                backgroundColor: "#7c3aed",
+
+                borderRadius: 5
+
+            }
+
+        ],
+
+        dashboardChartOptions(
+
+            "Metric (%)",
+
+            100
+
+        )
+
+    );
+
+
+    // ==========================================
+    // AUROC CHART
+    // ==========================================
+
+    createDashboardChart(
+
+        "dashboardAurocChart",
+
+        [
+
+            {
+
+                label: "AUROC",
+
+                data: dashboardModels.map(
+
+                    model => numericValue(model.auroc)
+
+                ),
+
+                backgroundColor: dashboardColors,
+
+                borderRadius: 8,
+
+                maxBarThickness: 65
+
+            }
+
+        ],
+
+        dashboardChartOptions(
+
+            "AUROC",
+
+            1,
+
+            false
+
+        )
+
+    );
+
+
+    // ==========================================
+    // EXPECTED CALIBRATION ERROR CHART
+    // ==========================================
+
+    createDashboardChart(
+
+        "dashboardCalibrationChart",
+
+        [
+
+            {
+
+                label: "Expected Calibration Error",
+
+                data: dashboardModels.map(
+
+                    model => numericValue(model.ece_15_bins)
+
+                ),
+
+                backgroundColor: dashboardColors,
+
+                borderRadius: 8,
+
+                maxBarThickness: 65
+
+            }
+
+        ],
+
+        dashboardChartOptions(
+
+            "Expected Calibration Error",
+
+            undefined,
+
+            false
+
+        )
+
+    );
+
+
+})();
+
+</script>
+
+{% endblock %}

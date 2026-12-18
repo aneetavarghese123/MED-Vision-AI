@@ -1,0 +1,2424 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Medical Report Retrieval | MedVision AI{% endblock %}
+
+{% block page_title %}Medical Report Retrieval{% endblock %}
+
+{% block extra_css %}
+
+<style>
+
+    /* HERO SECTION */
+
+    .retrieval-hero {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(
+            120deg,
+            #081b30,
+            #1e40af,
+            #0d9488
+        );
+        color: white;
+        padding: 40px;
+        border-radius: 23px;
+        margin-bottom: 28px;
+        min-height: 250px;
+        display: flex;
+        align-items: center;
+    }
+
+    .retrieval-hero-content {
+        position: relative;
+        z-index: 2;
+        max-width: 75%;
+    }
+
+    .retrieval-hero h1 {
+        font-size: clamp(27px, 4vw, 42px);
+        font-weight: 800;
+        letter-spacing: -1px;
+        margin: 18px 0;
+    }
+
+    .retrieval-hero p {
+        color: #dbeafe;
+        font-size: 14px;
+        line-height: 1.9;
+        max-width: 680px;
+    }
+
+    .hero-tag {
+        display: inline-block;
+        padding: 9px 16px;
+        background: #ffffff15;
+        border: 1px solid #ffffff30;
+        border-radius: 30px;
+        color: #99f6e4;
+        font-size: 11px;
+        letter-spacing: 1.5px;
+    }
+
+    .hero-icon {
+        position: absolute;
+        right: 45px;
+        font-size: 145px;
+        color: #bfdbfe;
+        opacity: 0.65;
+        animation: floatReport 4s ease-in-out infinite;
+    }
+
+    @keyframes floatReport {
+        0%, 100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-12px);
+        }
+    }
+
+
+    /* INFORMATION CARDS */
+
+    .retrieval-info-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 20px;
+        margin-bottom: 28px;
+    }
+
+    .retrieval-info-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 17px;
+        padding: 23px;
+        transition: 0.3s;
+    }
+
+    .retrieval-info-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px #0f172a12;
+    }
+
+    .info-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 13px;
+        background: var(--soft);
+        color: var(--accent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        margin-bottom: 17px;
+    }
+
+    .retrieval-info-card h3 {
+        font-size: 22px;
+        color: #172b42;
+        margin-bottom: 9px;
+    }
+
+    .retrieval-info-card p {
+        color: #64748b;
+        font-size: 12px;
+        line-height: 1.8;
+    }
+
+
+    /* SHARED IMAGE WORKSPACE */
+
+    .retrieval-layout {
+        display: grid;
+        grid-template-columns: 1fr 1.2fr;
+        gap: 24px;
+        margin-bottom: 28px;
+    }
+
+    .retrieval-layout .card {
+        margin-bottom: 0;
+    }
+
+    .xray-viewer {
+        position: relative;
+        min-height: 340px;
+        background: radial-gradient(
+            ellipse at center,
+            #1e293b,
+            #050b14
+        );
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        padding: 35px 25px;
+    }
+
+    .xray-viewer img {
+        max-width: 100%;
+        max-height: 350px;
+        object-fit: contain;
+        border-radius: 7px;
+        cursor: zoom-in;
+    }
+
+    .viewer-label {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        background: #ffffff15;
+        color: #93c5fd;
+        padding: 7px 11px;
+        border-radius: 6px;
+        font-size: 10px;
+        letter-spacing: 1px;
+    }
+
+    .viewer-toolbar {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 16px;
+    }
+
+    .image-filename {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 15px;
+        margin-top: 18px;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-radius: 12px;
+        font-size: 12px;
+        color: #334155;
+        overflow-wrap: anywhere;
+    }
+
+    .image-filename i {
+        color: #2563eb;
+        font-size: 22px;
+    }
+
+    .ready-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #ecfdf5;
+        color: #047857;
+        border: 1px solid #a7f3d0;
+        border-radius: 30px;
+        padding: 8px 14px;
+        font-size: 11px;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    .retrieval-action-icon {
+        width: 75px;
+        height: 75px;
+        border-radius: 22px;
+        background: linear-gradient(
+            135deg,
+            #dbeafe,
+            #ccfbf1
+        );
+        color: #2563eb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        margin-bottom: 20px;
+    }
+
+    .retrieval-action h2 {
+        font-size: 25px;
+        margin-bottom: 15px;
+        letter-spacing: -0.5px;
+    }
+
+    .retrieval-action > p {
+        font-size: 13px;
+        line-height: 1.9;
+        color: #64748b;
+        margin-bottom: 20px;
+    }
+
+    .retrieval-feature {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding: 14px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 11px;
+        margin-bottom: 10px;
+        font-size: 12px;
+        color: #334155;
+    }
+
+    .retrieval-feature i {
+        width: 23px;
+        text-align: center;
+        color: #2563eb;
+        font-size: 17px;
+    }
+
+    .retrieve-button {
+        width: 100%;
+        padding: 16px;
+        margin-top: 20px;
+        font-size: 14px;
+        justify-content: center;
+    }
+
+    .completed-message {
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        color: #047857;
+        padding: 18px;
+        border-radius: 12px;
+        font-size: 13px;
+        line-height: 1.8;
+        margin-top: 20px;
+    }
+
+    .completed-message p {
+        margin-top: 7px;
+    }
+
+
+    /* NO IMAGE SELECTED */
+
+    .no-image-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 22px;
+        padding: 55px 25px;
+        text-align: center;
+        margin-bottom: 28px;
+    }
+
+    .no-image-icon {
+        width: 100px;
+        height: 100px;
+        background: #dbeafe;
+        color: #2563eb;
+        border-radius: 27px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 42px;
+        margin: 0 auto 25px;
+    }
+
+    .no-image-card h2 {
+        font-size: 25px;
+        margin-bottom: 13px;
+    }
+
+    .no-image-card p {
+        max-width: 550px;
+        margin: 0 auto 25px;
+        font-size: 14px;
+        line-height: 1.9;
+        color: #64748b;
+    }
+
+
+    /* SECTION HEADINGS */
+
+    .section-heading {
+        margin: 32px 0 22px;
+        scroll-margin-top: 100px;
+    }
+
+    .section-heading h2 {
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+    }
+
+    .section-heading p {
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.8;
+        margin-top: 8px;
+    }
+
+
+    /* RESULT SUMMARY */
+
+    .result-summary {
+        background: linear-gradient(
+            120deg,
+            #0b192e,
+            #164e63
+        );
+        color: white;
+        border-radius: 20px;
+        padding: 30px;
+        margin-bottom: 25px;
+        display: grid;
+        grid-template-columns: 1.3fr 1fr;
+        gap: 25px;
+        align-items: center;
+    }
+
+    .summary-tag {
+        color: #99f6e4;
+        font-size: 11px;
+        letter-spacing: 1.5px;
+        font-weight: 700;
+    }
+
+    .result-summary h2 {
+        font-size: 28px;
+        margin: 15px 0;
+    }
+
+    .result-summary p {
+        color: #cbd5e1;
+        font-size: 13px;
+        line-height: 1.9;
+    }
+
+    .summary-metrics {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+    .summary-metric {
+        background: #ffffff0d;
+        border: 1px solid #ffffff20;
+        border-radius: 13px;
+        padding: 20px;
+    }
+
+    .summary-metric strong {
+        display: block;
+        font-size: 29px;
+        color: #5eead4;
+        margin-bottom: 10px;
+    }
+
+    .summary-metric span {
+        color: #cbd5e1;
+        font-size: 11px;
+    }
+
+
+    /* MEDICAL REPORT CARDS */
+
+    .report-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 19px;
+        margin-bottom: 22px;
+        overflow: hidden;
+        box-shadow: 0 5px 20px #0f172a06;
+        transition: 0.3s;
+    }
+
+    .report-card:hover {
+        box-shadow: 0 10px 25px #0f172a12;
+    }
+
+    .report-card.first-report {
+        border: 2px solid #0d9488;
+    }
+
+    .report-header {
+        padding: 24px;
+        background: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .report-identity {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .rank-number {
+        width: 52px;
+        height: 52px;
+        border-radius: 15px;
+        background: #dbeafe;
+        color: #2563eb;
+        font-size: 21px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .first-report .rank-number {
+        background: #0d9488;
+        color: white;
+    }
+
+    .report-identity h3 {
+        font-size: 18px;
+        margin-bottom: 7px;
+        overflow-wrap: anywhere;
+    }
+
+    .report-identity p {
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    .best-match {
+        display: inline-block;
+        background: #ccfbf1;
+        color: #0f766e;
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 700;
+        margin-top: 8px;
+    }
+
+    .similarity-score {
+        text-align: right;
+    }
+
+    .similarity-score strong {
+        display: block;
+        color: #0d9488;
+        font-size: 30px;
+        font-weight: 800;
+    }
+
+    .similarity-score span {
+        display: block;
+        color: #64748b;
+        font-size: 11px;
+        margin-top: 5px;
+    }
+
+    .report-body {
+        padding: 25px;
+    }
+
+    .report-section {
+        border-radius: 13px;
+        padding: 23px;
+        margin-bottom: 18px;
+    }
+
+    .impression-section {
+        background: #f0fdfa;
+        border-left: 4px solid #0d9488;
+    }
+
+    .findings-section {
+        background: #eff6ff;
+        border-left: 4px solid #2563eb;
+    }
+
+    .report-section h4 {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 15px;
+        margin-bottom: 15px;
+    }
+
+    .impression-section h4 {
+        color: #0f766e;
+    }
+
+    .findings-section h4 {
+        color: #1d4ed8;
+    }
+
+    .report-section p {
+        color: #334155;
+        font-size: 13px;
+        line-height: 1.95;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .report-details {
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 16px;
+        margin-top: 18px;
+    }
+
+    .report-details summary {
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 700;
+        color: #2563eb;
+    }
+
+    .report-details .findings-section {
+        margin-top: 18px;
+        margin-bottom: 0;
+    }
+
+    .report-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 16px 24px;
+        border-top: 1px solid #e2e8f0;
+        background: #f8fafc;
+    }
+
+    .report-footer span {
+        color: #64748b;
+        font-size: 11px;
+    }
+
+
+    /* COSINE SIMILARITY SCALE */
+
+    .similarity-track {
+        position: relative;
+        height: 10px;
+        border-radius: 20px;
+        background: #e2e8f0;
+        margin-top: 25px;
+        margin-bottom: 10px;
+    }
+
+    .similarity-fill {
+        position: absolute;
+        height: 100%;
+        border-radius: 20px;
+        background: linear-gradient(
+            90deg,
+            #2563eb,
+            #0d9488
+        );
+        transition: width 0.8s;
+    }
+
+    .similarity-zero {
+        position: absolute;
+        left: 50%;
+        top: -3px;
+        height: 16px;
+        width: 2px;
+        background: #64748b;
+    }
+
+    .scale-labels {
+        display: flex;
+        justify-content: space-between;
+        color: #64748b;
+        font-size: 10px;
+    }
+
+
+    /* RETRIEVAL WORKFLOW */
+
+    .retrieval-workflow {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .workflow-step {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 15px;
+        padding: 22px 16px;
+        text-align: center;
+    }
+
+    .step-number {
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        background: #2563eb;
+        color: white;
+        font-size: 13px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 17px;
+    }
+
+    .workflow-step i {
+        color: #2563eb;
+        font-size: 30px;
+        margin-bottom: 17px;
+    }
+
+    .workflow-step h4 {
+        font-size: 14px;
+        margin-bottom: 10px;
+    }
+
+    .workflow-step p {
+        font-size: 12px;
+        line-height: 1.8;
+        color: #64748b;
+    }
+
+
+    /* MODEL ARCHITECTURE */
+
+    .architecture-flow {
+        display: grid;
+        grid-template-columns: 1fr 40px 1fr 40px 1fr;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .architecture-node {
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-radius: 15px;
+        padding: 25px 15px;
+        text-align: center;
+    }
+
+    .architecture-node i {
+        font-size: 32px;
+        color: #2563eb;
+        margin-bottom: 15px;
+    }
+
+    .architecture-node h4 {
+        font-size: 15px;
+        margin-bottom: 10px;
+    }
+
+    .architecture-node p {
+        color: #64748b;
+        font-size: 12px;
+        line-height: 1.8;
+    }
+
+    .architecture-arrow {
+        text-align: center;
+        font-size: 23px;
+        color: #0d9488;
+    }
+
+
+    /* RESPONSIVE DESIGN */
+
+    @media (max-width: 1200px) {
+
+        .retrieval-info-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .retrieval-workflow {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+    }
+
+    @media (max-width: 800px) {
+
+        .retrieval-layout,
+        .result-summary {
+            grid-template-columns: 1fr;
+        }
+
+        .retrieval-hero-content {
+            max-width: 100%;
+        }
+
+        .hero-icon {
+            right: 15px;
+            opacity: 0.12;
+        }
+
+        .architecture-flow {
+            grid-template-columns: 1fr;
+        }
+
+        .architecture-arrow {
+            transform: rotate(90deg);
+        }
+
+    }
+
+    @media (max-width: 550px) {
+
+        .retrieval-hero {
+            padding: 25px;
+        }
+
+        .retrieval-info-grid,
+        .retrieval-workflow {
+            grid-template-columns: 1fr;
+        }
+
+        .report-header,
+        .report-body {
+            padding: 18px;
+        }
+
+        .report-section {
+            padding: 17px;
+        }
+
+        .similarity-score {
+            text-align: left;
+        }
+
+        .summary-metric {
+            padding: 15px;
+        }
+
+        .summary-metric strong {
+            font-size: 23px;
+        }
+
+        .xray-viewer {
+            min-height: 260px;
+        }
+
+        .no-image-card {
+            padding: 35px 20px;
+        }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .hero-icon {
+            animation: none;
+        }
+
+    }
+
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+
+<!-- HERO SECTION -->
+
+<section class="retrieval-hero">
+
+    <div class="retrieval-hero-content">
+
+        <span class="hero-tag">
+
+            <i class="fa-solid fa-file-medical"></i>
+
+            MULTIMODAL VISION-LANGUAGE INTELLIGENCE
+
+        </span>
+
+        <h1>Medical Report Retrieval</h1>
+
+        <p>
+
+            Explore relevant medical reference reports
+            using BioMedCLIP vision-language embeddings.
+
+            Retrieve similar chest X-ray reports through
+            cross-modal feature matching and cosine
+            similarity ranking.
+
+        </p>
+
+    </div>
+
+    <i class="fa-solid fa-file-medical hero-icon"
+       aria-hidden="true"></i>
+
+</section>
+
+
+<!-- RETRIEVAL INFORMATION -->
+
+<div class="retrieval-info-grid">
+
+
+    <div class="retrieval-info-card"
+         style="--accent:#2563eb;--soft:#dbeafe;">
+
+        <div class="info-icon">
+
+            <i class="fa-solid fa-brain"></i>
+
+        </div>
+
+        <h3>BioMedCLIP</h3>
+
+        <p>Biomedical vision-language model</p>
+
+    </div>
+
+
+    <div class="retrieval-info-card"
+         style="--accent:#0d9488;--soft:#ccfbf1;">
+
+        <div class="info-icon">
+
+            <i class="fa-solid fa-database"></i>
+
+        </div>
+
+        <h3>2,673</h3>
+
+        <p>Medical reference reports</p>
+
+    </div>
+
+
+    <div class="retrieval-info-card"
+         style="--accent:#7c3aed;--soft:#ede9fe;">
+
+        <div class="info-icon">
+
+            <i class="fa-solid fa-vector-square"></i>
+
+        </div>
+
+        <h3>512-D</h3>
+
+        <p>Multimodal feature embeddings</p>
+
+    </div>
+
+
+    <div class="retrieval-info-card"
+         style="--accent:#ea580c;--soft:#ffedd5;">
+
+        <div class="info-icon">
+
+            <i class="fa-solid fa-ranking-star"></i>
+
+        </div>
+
+        <h3>Top 5</h3>
+
+        <p>Highest-ranked reference reports</p>
+
+    </div>
+
+</div>
+
+
+<!-- SHARED X-RAY WORKSPACE -->
+
+{% if has_image %}
+
+<div class="retrieval-layout">
+
+
+    <!-- CURRENT X-RAY -->
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-x-ray"></i>
+
+            Current Chest X-ray
+
+        </div>
+
+
+        <div class="xray-viewer">
+
+            <span class="viewer-label">
+
+                RADIOGRAPH VIEWER
+
+            </span>
+
+            <img id="sharedRetrievalImage"
+                 src="{{ image_preview }}"
+                 alt="Current selected chest X-ray"
+                 onclick="openImage(this.src)">
+
+        </div>
+
+
+        <div class="image-filename">
+
+            <i class="fa-solid fa-file-image"></i>
+
+            <span>{{ image_name }}</span>
+
+        </div>
+
+
+        <div class="viewer-toolbar">
+
+            <button type="button"
+                    class="btn btn-secondary"
+                    onclick="openImage(document.getElementById('sharedRetrievalImage').src)">
+
+                <i class="fa-solid fa-expand"></i>
+
+                Full Screen
+
+            </button>
+
+
+            <a href="{% url 'home' %}#upload-section"
+               class="btn btn-secondary">
+
+                <i class="fa-solid fa-rotate"></i>
+
+                Change X-ray
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- RETRIEVAL ACTION -->
+
+    <div class="card retrieval-action">
+
+        <span class="ready-status">
+
+            <i class="fa-solid fa-circle-check"></i>
+
+            Shared X-ray Ready
+
+        </span>
+
+
+        <div class="retrieval-action-icon">
+
+            <i class="fa-solid fa-file-medical"></i>
+
+        </div>
+
+
+        <h2>Retrieve Medical Reference Reports</h2>
+
+        <p>
+
+            The chest X-ray selected on the dashboard
+            is automatically available for medical
+            report retrieval.
+
+            Search the medical reference library without
+            uploading the image again.
+
+        </p>
+
+
+        <div class="retrieval-feature">
+
+            <i class="fa-solid fa-brain"></i>
+
+            <span>BioMedCLIP vision-language encoder</span>
+
+        </div>
+
+
+        <div class="retrieval-feature">
+
+            <i class="fa-solid fa-database"></i>
+
+            <span>2,673 medical reference reports</span>
+
+        </div>
+
+
+        <div class="retrieval-feature">
+
+            <i class="fa-solid fa-vector-square"></i>
+
+            <span>512-dimensional feature embeddings</span>
+
+        </div>
+
+
+        <div class="retrieval-feature">
+
+            <i class="fa-solid fa-ranking-star"></i>
+
+            <span>Top five cosine similarity matches</span>
+
+        </div>
+
+
+        {% if analysis_completed and results %}
+
+
+        <div class="completed-message">
+
+            <i class="fa-solid fa-circle-check"></i>
+
+            <strong>Report Retrieval Completed</strong>
+
+            <p>
+
+                Saved medical reference reports for
+                the current X-ray are displayed below.
+
+                No repeated model execution is required
+                while these results remain available.
+
+            </p>
+
+        </div>
+
+
+        <a href="#results"
+           class="btn btn-primary retrieve-button">
+
+            <i class="fa-solid fa-file-medical"></i>
+
+            View Retrieved Reports
+
+        </a>
+
+
+        {% elif analysis_completed %}
+
+
+        <div class="alert alert-info"
+             style="margin-top:20px;">
+
+            <i class="fa-solid fa-circle-info"></i>
+
+            <div>
+
+                Retrieval completed, but no reference
+                reports were returned.
+
+            </div>
+
+        </div>
+
+
+        {% else %}
+
+
+        <form action="{% url 'retrieve_reports_post' %}"
+              method="post"
+              class="ai-form"
+              id="retrievalForm"
+              data-loading-message="Extracting BioMedCLIP image features and searching the medical reference report library. Initial model loading may take several minutes.">
+
+            {% csrf_token %}
+
+
+            <button type="submit"
+                    class="btn btn-primary retrieve-button">
+
+                <i class="fa-solid fa-magnifying-glass"></i>
+
+                Retrieve Similar Medical Reports
+
+            </button>
+
+        </form>
+
+
+        {% endif %}
+
+
+        <div class="alert alert-info"
+             style="margin-top:20px;margin-bottom:0;">
+
+            <i class="fa-solid fa-circle-info"></i>
+
+            <div>
+
+                The system retrieves existing reports
+                from the reference library.
+
+                It does not generate a new medical report
+                or establish a diagnosis.
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+{% else %}
+
+
+<!-- NO IMAGE SELECTED -->
+
+<div class="no-image-card">
+
+    <div class="no-image-icon">
+
+        <i class="fa-solid fa-x-ray"></i>
+
+    </div>
+
+
+    <h2>No X-ray Selected</h2>
+
+    <p>
+
+        Please upload a chest X-ray from the main
+        dashboard before retrieving medical reference
+        reports.
+
+        The selected image will automatically become
+        available across all medical AI modules.
+
+    </p>
+
+
+    <a href="{% url 'home' %}#upload-section"
+       class="btn btn-primary">
+
+        <i class="fa-solid fa-cloud-arrow-up"></i>
+
+        Go to Dashboard and Upload X-ray
+
+    </a>
+
+</div>
+
+
+{% endif %}
+
+
+<!-- RETRIEVAL RESULTS -->
+
+{% if has_image and analysis_completed and results %}
+
+
+<div class="section-heading" id="results">
+
+    <h2>Retrieved Medical Reference Reports</h2>
+
+    <p>
+
+        Similarity-ranked reference reports for
+
+        <strong>{{ image_name }}</strong>
+
+    </p>
+
+</div>
+
+
+<!-- RESULT SUMMARY -->
+
+<div class="result-summary">
+
+    <div>
+
+        <span class="summary-tag">
+
+            <i class="fa-solid fa-circle-check"></i>
+
+            RETRIEVAL COMPLETED
+
+        </span>
+
+
+        <h2>Medical Reference Search Results</h2>
+
+        <p>
+
+            BioMedCLIP extracted the selected image
+            representation and compared it with the
+            stored medical report embeddings.
+
+            The retrieved reports are ranked from
+            highest to lowest cosine similarity.
+
+        </p>
+
+    </div>
+
+
+    <div class="summary-metrics">
+
+
+        <div class="summary-metric">
+
+            <strong>{{ results|length }}</strong>
+
+            <span>Retrieved Reports</span>
+
+        </div>
+
+
+        <div class="summary-metric">
+
+            <strong id="highestSimilarity">—</strong>
+
+            <span>Highest Similarity</span>
+
+        </div>
+
+
+        <div class="summary-metric">
+
+            <strong id="averageSimilarity">—</strong>
+
+            <span>Average Similarity</span>
+
+        </div>
+
+
+        <div class="summary-metric">
+
+            <strong>
+
+                {{ reference_library_size|default:"2673" }}
+
+            </strong>
+
+            <span>Reference Library Size</span>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- MEDICAL REPORT CARDS -->
+
+{% for report in results %}
+
+<div class="report-card
+            {% if forloop.first %}first-report{% endif %}">
+
+
+    <!-- REPORT HEADER -->
+
+    <div class="report-header">
+
+        <div class="report-identity">
+
+            <div class="rank-number">
+
+                {{ forloop.counter }}
+
+            </div>
+
+
+            <div>
+
+                <h3>
+
+                    Reference Report {{ report.report_id }}
+
+                </h3>
+
+                <p>
+
+                    <i class="fa-solid fa-file-medical"></i>
+
+                    IU Chest X-Ray Reference Library
+
+                </p>
+
+
+                {% if forloop.first %}
+
+                <span class="best-match">
+
+                    <i class="fa-solid fa-star"></i>
+
+                    HIGHEST SIMILARITY
+
+                </span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <div class="similarity-score">
+
+            <strong>
+
+                {{ report.similarity|floatformat:4 }}
+
+            </strong>
+
+            <span>Cosine Similarity Score</span>
+
+        </div>
+
+    </div>
+
+
+    <!-- REPORT CONTENT -->
+
+    <div class="report-body">
+
+
+        <!-- MEDICAL IMPRESSION -->
+
+        <div class="report-section impression-section">
+
+            <h4>
+
+                <i class="fa-solid fa-stethoscope"></i>
+
+                Medical Impression
+
+            </h4>
+
+            <p>{{ report.impression|default:"Impression not available in the reference report." }}</p>
+
+        </div>
+
+
+        <!-- MEDICAL FINDINGS -->
+
+        <details class="report-details"
+                 {% if forloop.first %}open{% endif %}>
+
+            <summary>
+
+                View Detailed Medical Findings
+
+            </summary>
+
+
+            <div class="report-section findings-section">
+
+                <h4>
+
+                    <i class="fa-solid fa-notes-medical"></i>
+
+                    Medical Findings
+
+                </h4>
+
+                <p>{{ report.findings|default:"Findings not available in the reference report." }}</p>
+
+            </div>
+
+        </details>
+
+
+        <!-- COSINE SIMILARITY SCALE -->
+
+        <div class="similarity-track"
+             data-similarity="{{ report.similarity|floatformat:'4u' }}">
+
+            <div class="similarity-fill"></div>
+
+            <div class="similarity-zero"></div>
+
+        </div>
+
+
+        <div class="scale-labels">
+
+            <span>-1</span>
+
+            <span>0</span>
+
+            <span>+1</span>
+
+        </div>
+
+    </div>
+
+
+    <!-- REPORT FOOTER -->
+
+    <div class="report-footer">
+
+        <span>
+
+            <i class="fa-solid fa-database"></i>
+
+            Retrieved reference text
+
+        </span>
+
+        <span>
+
+            <i class="fa-solid fa-ranking-star"></i>
+
+            Retrieval Rank: {{ forloop.counter }}
+
+        </span>
+
+    </div>
+
+</div>
+
+{% endfor %}
+
+
+<!-- COMPARISON TABLE -->
+
+<div class="section-heading">
+
+    <h2>Report Similarity Comparison</h2>
+
+    <p>
+
+        Comparison of the retrieved medical reports
+        according to cosine similarity ranking.
+
+    </p>
+
+</div>
+
+
+<div class="card">
+
+    <div class="card-title">
+
+        <i class="fa-solid fa-table"></i>
+
+        Retrieval Ranking Table
+
+    </div>
+
+
+    <div class="table-responsive">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Rank</th>
+
+                    <th>Report ID</th>
+
+                    <th>Cosine Similarity</th>
+
+                    <th>Ranking Status</th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                {% for report in results %}
+
+                <tr>
+
+                    <td>
+
+                        #{{ forloop.counter }}
+
+                    </td>
+
+
+                    <td>
+
+                        <strong>
+
+                            {{ report.report_id }}
+
+                        </strong>
+
+                    </td>
+
+
+                    <td>
+
+                        {{ report.similarity|floatformat:4 }}
+
+                    </td>
+
+
+                    <td>
+
+                        {% if forloop.first %}
+
+                        <span style="color:#0d9488;font-weight:700;">
+
+                            <i class="fa-solid fa-star"></i>
+
+                            Highest Similarity
+
+                        </span>
+
+                        {% else %}
+
+                        <span style="color:#64748b;">
+
+                            Retrieved Reference
+
+                        </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<!-- SIMILARITY GRAPHS -->
+
+<div class="section-heading">
+
+    <h2>Graphical Retrieval Analysis</h2>
+
+    <p>
+
+        Interactive visualizations of similarity
+        scores and retrieval ranking.
+
+    </p>
+
+</div>
+
+
+<div class="grid-2">
+
+
+    <!-- BAR CHART -->
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-chart-column"></i>
+
+            Report Similarity Comparison
+
+        </div>
+
+
+        <div class="chart-container">
+
+            <canvas id="similarityBarChart"></canvas>
+
+        </div>
+
+    </div>
+
+
+    <!-- LINE GRAPH -->
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-chart-line"></i>
+
+            Similarity Ranking Trend
+
+        </div>
+
+
+        <div class="chart-container">
+
+            <canvas id="similarityLineChart"></canvas>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- SIMILARITY INTERPRETATION -->
+
+<div class="alert alert-info">
+
+    <i class="fa-solid fa-circle-info"></i>
+
+    <div>
+
+        <strong>Understanding Cosine Similarity</strong>
+
+        <p>
+
+            Cosine similarity measures the directional
+            similarity between the image embedding and
+            a medical report embedding.
+
+            Its theoretical range is -1 to +1.
+
+            Higher values indicate greater similarity
+            in the learned feature space.
+
+            A similarity score of 0.65 does not mean
+            65% diagnostic accuracy or a 65% probability
+            that the report describes the selected image.
+
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- JSON DATA FOR CHARTS -->
+
+{{ results|json_script:"retrievalResultData" }}
+
+
+{% endif %}
+
+
+<!-- RELATED MODULES -->
+
+{% if has_image %}
+
+<div class="card">
+
+    <div class="card-title">
+
+        <i class="fa-solid fa-flask"></i>
+
+        Continue Medical AI Research
+
+    </div>
+
+
+    <p style="color:#64748b;font-size:13px;line-height:1.8;margin-bottom:20px;">
+
+        Continue analyzing the same selected X-ray
+        using classification, conformal prediction
+        and corruption robustness.
+
+        No additional image upload is required.
+
+    </p>
+
+
+    <div style="display:flex;flex-wrap:wrap;gap:12px;">
+
+
+        <a href="{% url 'classification' %}"
+           class="btn btn-primary">
+
+            <i class="fa-solid fa-x-ray"></i>
+
+            Image Classification
+
+        </a>
+
+
+        <a href="{% url 'conformal' %}"
+           class="btn btn-secondary">
+
+            <i class="fa-solid fa-shield-halved"></i>
+
+            Conformal Prediction
+
+        </a>
+
+
+        <a href="{% url 'robustness' %}"
+           class="btn btn-secondary">
+
+            <i class="fa-solid fa-layer-group"></i>
+
+            Corruption Robustness
+
+        </a>
+
+
+        <a href="{% url 'performance' %}"
+           class="btn btn-secondary">
+
+            <i class="fa-solid fa-chart-line"></i>
+
+            Research Performance
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+
+<!-- MODEL ARCHITECTURE -->
+
+<div class="section-heading">
+
+    <h2>Multimodal Retrieval Architecture</h2>
+
+    <p>
+
+        BioMedCLIP-based cross-modal image and
+        text representation.
+
+    </p>
+
+</div>
+
+
+<div class="card">
+
+    <div class="architecture-flow">
+
+
+        <div class="architecture-node">
+
+            <i class="fa-solid fa-x-ray"></i>
+
+            <h4>Image Encoder</h4>
+
+            <p>
+
+                Extracts visual features from
+                the selected chest X-ray.
+
+            </p>
+
+        </div>
+
+
+        <div class="architecture-arrow">
+
+            <i class="fa-solid fa-arrow-right"></i>
+
+        </div>
+
+
+        <div class="architecture-node"
+             style="background:#f0fdfa;border-color:#99f6e4;">
+
+            <i class="fa-solid fa-network-wired"
+               style="color:#0d9488;"></i>
+
+            <h4>Shared Embedding Space</h4>
+
+            <p>
+
+                Trained projection heads align
+                512-dimensional image and text
+                representations.
+
+            </p>
+
+        </div>
+
+
+        <div class="architecture-arrow">
+
+            <i class="fa-solid fa-arrows-left-right"></i>
+
+        </div>
+
+
+        <div class="architecture-node"
+             style="background:#f5f3ff;border-color:#ddd6fe;">
+
+            <i class="fa-solid fa-file-medical"
+               style="color:#7c3aed;"></i>
+
+            <h4>Text Embeddings</h4>
+
+            <p>
+
+                Stored representations of medical
+                reference report impressions.
+
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="alert alert-info"
+         style="margin-top:25px;margin-bottom:0;">
+
+        <i class="fa-solid fa-brain"></i>
+
+        <div>
+
+            Image and text embeddings are normalized
+            and compared using cosine similarity.
+
+            The five highest-ranked reference reports
+            are returned to the user.
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- RETRIEVAL WORKFLOW -->
+
+<div class="section-heading">
+
+    <h2>How Medical Report Retrieval Works</h2>
+
+    <p>
+
+        End-to-end multimodal retrieval workflow.
+
+    </p>
+
+</div>
+
+
+<div class="card">
+
+    <div class="retrieval-workflow">
+
+
+        <!-- STEP 1 -->
+
+        <div class="workflow-step">
+
+            <div class="step-number">1</div>
+
+            <i class="fa-solid fa-x-ray"></i>
+
+            <h4>Shared X-ray</h4>
+
+            <p>
+
+                Access the validated chest X-ray
+                selected on the dashboard.
+
+            </p>
+
+        </div>
+
+
+        <!-- STEP 2 -->
+
+        <div class="workflow-step">
+
+            <div class="step-number">2</div>
+
+            <i class="fa-solid fa-image"></i>
+
+            <h4>Preprocessing</h4>
+
+            <p>
+
+                Resize and normalize the image
+                for the BioMedCLIP encoder.
+
+            </p>
+
+        </div>
+
+
+        <!-- STEP 3 -->
+
+        <div class="workflow-step">
+
+            <div class="step-number">3</div>
+
+            <i class="fa-solid fa-brain"></i>
+
+            <h4>Feature Extraction</h4>
+
+            <p>
+
+                Generate and project the
+                512-dimensional image embedding.
+
+            </p>
+
+        </div>
+
+
+        <!-- STEP 4 -->
+
+        <div class="workflow-step">
+
+            <div class="step-number">4</div>
+
+            <i class="fa-solid fa-calculator"></i>
+
+            <h4>Similarity Matching</h4>
+
+            <p>
+
+                Compare the image embedding
+                with stored report embeddings.
+
+            </p>
+
+        </div>
+
+
+        <!-- STEP 5 -->
+
+        <div class="workflow-step">
+
+            <div class="step-number">5</div>
+
+            <i class="fa-solid fa-file-medical"></i>
+
+            <h4>Report Retrieval</h4>
+
+            <p>
+
+                Display the top five ranked
+                medical reference reports.
+
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- RESEARCH DISCLAIMER -->
+
+<div class="alert alert-warning">
+
+    <i class="fa-solid fa-triangle-exclamation"></i>
+
+    <div>
+
+        <strong>Research Use Only</strong>
+
+        <p>
+
+            Retrieved medical reports belong to
+            reference dataset cases and do not
+            necessarily describe the selected image.
+
+            This system does not generate a clinically
+            validated radiology report.
+
+            Similarity scores must not be interpreted
+            as diagnostic confidence or medical accuracy.
+
+        </p>
+
+    </div>
+
+</div>
+
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+
+(function () {
+
+
+    // ==========================================
+    // COSINE SIMILARITY BARS
+    // ==========================================
+
+    document.querySelectorAll(".similarity-track").forEach(
+
+        function (track) {
+
+            const similarity = Number(
+                track.dataset.similarity
+            );
+
+            if (!Number.isFinite(similarity)) {
+
+                return;
+
+            }
+
+            const value = Math.max(
+                -1,
+                Math.min(1, similarity)
+            );
+
+            const fill = track.querySelector(
+                ".similarity-fill"
+            );
+
+            if (!fill) {
+
+                return;
+
+            }
+
+            if (value >= 0) {
+
+                fill.style.left = "50%";
+
+                fill.style.width = (value * 50) + "%";
+
+            } else {
+
+                fill.style.left = (50 + value * 50) + "%";
+
+                fill.style.width = (-value * 50) + "%";
+
+                fill.style.background = "#ea580c";
+
+            }
+
+        }
+
+    );
+
+
+    // ==========================================
+    // READ DJANGO RETRIEVAL RESULTS
+    // ==========================================
+
+    const resultElement = document.getElementById(
+        "retrievalResultData"
+    );
+
+
+    if (!resultElement) {
+
+        return;
+
+    }
+
+
+    let retrievalResults;
+
+    try {
+
+        retrievalResults = JSON.parse(
+            resultElement.textContent
+        );
+
+    } catch (error) {
+
+        console.error(
+            "Unable to read retrieval results:",
+            error
+        );
+
+        return;
+
+    }
+
+
+    if (!Array.isArray(retrievalResults) ||
+        retrievalResults.length === 0) {
+
+        return;
+
+    }
+
+
+    // ==========================================
+    // PREPARE CHART DATA
+    // ==========================================
+
+    const reportLabels = retrievalResults.map(
+
+        report => String(report.report_id)
+
+    );
+
+
+    const similarityValues = retrievalResults.map(
+
+        report => Number(report.similarity)
+
+    );
+
+
+    if (!similarityValues.every(Number.isFinite)) {
+
+        console.error("Invalid similarity values.");
+
+        return;
+
+    }
+
+
+    // ==========================================
+    // HIGHEST AND AVERAGE SIMILARITY
+    // ==========================================
+
+    const highestSimilarity = Math.max(
+        ...similarityValues
+    );
+
+
+    const averageSimilarity = similarityValues.reduce(
+
+        (sum, value) => sum + value,
+
+        0
+
+    ) / similarityValues.length;
+
+
+    const highestElement = document.getElementById(
+        "highestSimilarity"
+    );
+
+
+    const averageElement = document.getElementById(
+        "averageSimilarity"
+    );
+
+
+    if (highestElement) {
+
+        highestElement.textContent =
+            highestSimilarity.toFixed(4);
+
+    }
+
+
+    if (averageElement) {
+
+        averageElement.textContent =
+            averageSimilarity.toFixed(4);
+
+    }
+
+
+    // ==========================================
+    // CHECK CHART.JS
+    // ==========================================
+
+    if (typeof Chart === "undefined") {
+
+        return;
+
+    }
+
+
+    // ==========================================
+    // COMMON CHART OPTIONS
+    // ==========================================
+
+    function similarityChartOptions() {
+
+        return {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            plugins: {
+
+                legend: {
+
+                    position: "bottom"
+
+                },
+
+                tooltip: {
+
+                    callbacks: {
+
+                        label: function (context) {
+
+                            return "Cosine Similarity: " +
+
+                                Number(context.raw).toFixed(4);
+
+                        }
+
+                    }
+
+                }
+
+            },
+
+            scales: {
+
+                y: {
+
+                    min: -1,
+
+                    max: 1,
+
+                    title: {
+
+                        display: true,
+
+                        text: "Cosine Similarity"
+
+                    }
+
+                },
+
+                x: {
+
+                    grid: {
+
+                        display: false
+
+                    }
+
+                }
+
+            }
+
+        };
+
+    }
+
+
+    // ==========================================
+    // CHART 1: SIMILARITY BAR CHART
+    // ==========================================
+
+    const barCanvas = document.getElementById(
+        "similarityBarChart"
+    );
+
+
+    if (barCanvas) {
+
+        new Chart(barCanvas, {
+
+            type: "bar",
+
+            data: {
+
+                labels: reportLabels,
+
+                datasets: [
+
+                    {
+
+                        label: "Cosine Similarity",
+
+                        data: similarityValues,
+
+                        backgroundColor: similarityValues.map(
+
+                            (value, index) =>
+
+                                index === 0
+
+                                    ? "#0d9488"
+
+                                    : "#2563eb"
+
+                        ),
+
+                        borderRadius: 8,
+
+                        maxBarThickness: 65
+
+                    }
+
+                ]
+
+            },
+
+            options: similarityChartOptions()
+
+        });
+
+    }
+
+
+    // ==========================================
+    // CHART 2: SIMILARITY LINE GRAPH
+    // ==========================================
+
+    const lineCanvas = document.getElementById(
+        "similarityLineChart"
+    );
+
+
+    if (lineCanvas) {
+
+        new Chart(lineCanvas, {
+
+            type: "line",
+
+            data: {
+
+                labels: retrievalResults.map(
+
+                    (report, index) =>
+
+                        "Rank " + (index + 1)
+
+                ),
+
+                datasets: [
+
+                    {
+
+                        label: "Similarity Score",
+
+                        data: similarityValues,
+
+                        borderColor: "#0d9488",
+
+                        backgroundColor: "#0d948815",
+
+                        pointBackgroundColor: "#0d9488",
+
+                        pointRadius: 6,
+
+                        pointHoverRadius: 9,
+
+                        borderWidth: 3,
+
+                        fill: true,
+
+                        tension: 0
+
+                    }
+
+                ]
+
+            },
+
+            options: similarityChartOptions()
+
+        });
+
+    }
+
+
+})();
+
+</script>
+
+{% endblock %}

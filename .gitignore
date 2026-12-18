@@ -1,0 +1,54 @@
+# IDE
+.idea/
+.vscode/
+
+# Virtual environments
+venv/
+venv_*/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Secrets
+.env
+.env.*
+
+# Databases
+db.sqlite3
+medical_vision
+*.sqlite3
+
+# Datasets
+dataset/
+ai_training/classification/processed/
+
+# Model weights, caches and feature tensors
+pretrained/
+hf_cache/
+*.pt
+*.pth
+*.ckpt
+*.bin
+*.safetensors
+*.onnx
+*.h5
+*.npz
+*.npy
+*.zip
+*.tmp
+ai_training/checkpoints/
+ai_training/features/
+ai_training/classification/checkpoints/
+ai_training/classification/features/
+
+# Runtime outputs
+media/
+analysis_storage/
+ai_training/results/
+ai_training/classification/results/
+
+# Old backup copies
+backup_*/

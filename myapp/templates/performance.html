@@ -1,0 +1,2475 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Research Performance | MedVision AI{% endblock %}
+
+{% block page_title %}Research Performance{% endblock %}
+
+{% block extra_css %}
+
+<style>
+
+    .performance-hero {
+        background: linear-gradient(120deg, #0b192e, #164e63, #0f766e);
+        color: white;
+        padding: 30px;
+        border-radius: 18px;
+        margin-bottom: 24px;
+    }
+
+    .performance-hero h1 {
+        font-size: 29px;
+        margin-bottom: 12px;
+    }
+
+    .performance-hero p {
+        color: #cbd5e1;
+        font-size: 13px;
+        line-height: 1.8;
+    }
+
+    .performance-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 25px;
+    }
+
+    .performance-stat {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-top: 4px solid var(--accent);
+        border-radius: 14px;
+        padding: 22px;
+        min-width: 0;
+        transition: 0.3s;
+    }
+
+    .performance-stat:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 25px #0f172a12;
+    }
+
+    .performance-stat i {
+        color: var(--accent);
+        font-size: 24px;
+        margin-bottom: 15px;
+    }
+
+    .performance-stat h2 {
+        font-size: 29px;
+        color: var(--accent);
+        margin-bottom: 9px;
+    }
+
+    .performance-stat h4 {
+        font-size: 13px;
+        margin-bottom: 8px;
+    }
+
+    .performance-stat p {
+        font-size: 11px;
+        color: #64748b;
+        line-height: 1.7;
+    }
+
+    .dataset-strip {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        padding: 20px;
+        margin-bottom: 25px;
+        gap: 15px;
+    }
+
+    .dataset-item {
+        text-align: center;
+    }
+
+    .dataset-item strong {
+        display: block;
+        color: #0f766e;
+        font-size: 23px;
+        margin-bottom: 6px;
+    }
+
+    .dataset-item span {
+        color: #64748b;
+        font-size: 12px;
+    }
+
+    .section-heading {
+        margin: 30px 0 17px;
+    }
+
+    .section-heading h2 {
+        font-size: 22px;
+        color: #172b42;
+        margin-bottom: 8px;
+    }
+
+    .section-heading p {
+        font-size: 12px;
+        color: #64748b;
+        line-height: 1.7;
+    }
+
+    .performance-chart-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+
+    .performance-chart-grid .card {
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    .performance-chart {
+        position: relative;
+        width: 100%;
+        height: 310px;
+    }
+
+    .chart-description {
+        color: #64748b;
+        font-size: 11px;
+        line-height: 1.8;
+        margin-top: 14px;
+    }
+
+    .table-scroll {
+        overflow-x: auto;
+        width: 100%;
+    }
+
+    .table-scroll table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .table-scroll th {
+        background: #f1f5f9;
+        padding: 13px;
+        font-size: 12px;
+        color: #334155;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .table-scroll td {
+        padding: 13px;
+        font-size: 12px;
+        border-bottom: 1px solid #e2e8f0;
+        white-space: nowrap;
+    }
+
+    .table-scroll tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .best-row {
+        background: #f0fdfa;
+        font-weight: 600;
+    }
+
+    .details-panel {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 13px;
+        overflow: hidden;
+        margin-bottom: 15px;
+    }
+
+    .details-panel summary {
+        background: #f8fafc;
+        color: #164e63;
+        font-size: 14px;
+        font-weight: 600;
+        padding: 18px;
+        cursor: pointer;
+    }
+
+    .details-panel[open] summary {
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .details-content {
+        padding: 18px;
+    }
+
+    .consensus-strip {
+        background: linear-gradient(120deg, #0b192e, #164e63);
+        border-radius: 15px;
+        padding: 24px;
+        color: white;
+        margin-bottom: 18px;
+    }
+
+    .consensus-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 15px;
+        margin-top: 18px;
+    }
+
+    .consensus-item {
+        background: #ffffff0d;
+        border: 1px solid #ffffff20;
+        padding: 18px;
+        border-radius: 10px;
+    }
+
+    .consensus-item strong {
+        display: block;
+        font-size: 26px;
+        color: #5eead4;
+        margin-bottom: 9px;
+    }
+
+    .consensus-item span {
+        color: #cbd5e1;
+        font-size: 11px;
+    }
+
+    .chart-message {
+        color: #64748b;
+        padding: 25px;
+        text-align: center;
+        font-size: 13px;
+        line-height: 1.8;
+    }
+
+    .research-note {
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        color: #92400e;
+        border-radius: 10px;
+        padding: 16px;
+        font-size: 12px;
+        line-height: 1.8;
+        margin-top: 22px;
+    }
+
+    @media (max-width: 1200px) {
+
+        .performance-stats,
+        .consensus-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+    }
+
+    @media (max-width: 850px) {
+
+        .performance-chart-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .dataset-strip {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+    }
+
+    @media (max-width: 480px) {
+
+        .performance-hero {
+            padding: 22px;
+        }
+
+        .performance-hero h1 {
+            font-size: 23px;
+        }
+
+        .performance-stat {
+            padding: 15px;
+        }
+
+        .performance-stat h2 {
+            font-size: 24px;
+        }
+
+        .performance-chart {
+            height: 280px;
+        }
+
+        .consensus-item {
+            padding: 12px;
+        }
+
+        .consensus-item strong {
+            font-size: 22px;
+        }
+
+    }
+
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+<!-- HEADER -->
+
+<div class="performance-hero">
+
+    <h1>
+        <i class="fa-solid fa-chart-line"></i>
+        Research Performance
+    </h1>
+
+    <p>
+        Comparative evaluation of medical vision-language
+        models using classification performance, conformal
+        prediction and corruption robustness.
+    </p>
+
+</div>
+
+
+{% if not error %}
+
+<!-- SUMMARY CARDS -->
+
+<div class="performance-stats">
+
+    <div class="performance-stat"
+         style="--accent:#2563eb;">
+
+        <i class="fa-solid fa-brain"></i>
+
+        <h2 id="totalModels">--</h2>
+
+        <h4>Classification Models</h4>
+
+        <p>
+            BioMedCLIP, Matched MedCLIP,
+            ResNet50 and DenseNet121.
+        </p>
+
+    </div>
+
+    <div class="performance-stat"
+         style="--accent:#0d9488;">
+
+        <i class="fa-solid fa-bullseye"></i>
+
+        <h2 id="bestAccuracy">--</h2>
+
+        <h4>Best Test Accuracy</h4>
+
+        <p id="bestModelName">
+            Classification performance
+        </p>
+
+    </div>
+
+    <div class="performance-stat"
+         style="--accent:#7c3aed;">
+
+        <i class="fa-solid fa-shield-halved"></i>
+
+        <h2>90 / 95%</h2>
+
+        <h4>Coverage Targets</h4>
+
+        <p>
+            Conformal prediction uncertainty levels.
+        </p>
+
+    </div>
+
+    <div class="performance-stat"
+         style="--accent:#ea580c;">
+
+        <i class="fa-solid fa-layer-group"></i>
+
+        <h2>12</h2>
+
+        <h4>Corrupted Conditions</h4>
+
+        <p>
+            Four corruption types at three severity levels.
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- DATASET INFORMATION -->
+
+<div class="dataset-strip">
+
+    <div class="dataset-item">
+        <strong>3,327</strong>
+        <span>Training Samples</span>
+    </div>
+
+    <div class="dataset-item">
+        <strong>713</strong>
+        <span>Validation Samples</span>
+    </div>
+
+    <div class="dataset-item">
+        <strong>713</strong>
+        <span>Calibration Samples</span>
+    </div>
+
+    <div class="dataset-item">
+        <strong>618</strong>
+        <span>Test Samples</span>
+    </div>
+
+</div>
+
+
+<!-- SECTION 1: CLASSIFICATION -->
+
+<div class="section-heading">
+
+    <h2>
+        <i class="fa-solid fa-brain"></i>
+        Classification and Calibration
+    </h2>
+
+    <p>
+        Comparison of classification accuracy and probability
+        reliability on the clean test dataset.
+    </p>
+
+</div>
+
+<div class="performance-chart-grid">
+
+    <!-- GRAPH 1 -->
+
+    <div class="card">
+
+        <div class="card-title">
+            Classification Metrics
+        </div>
+
+        <div class="performance-chart">
+
+            <canvas id="classificationChart"></canvas>
+
+        </div>
+
+        <p class="chart-description">
+
+            Compares accuracy, precision, recall and F1-score
+            for the four classification models.
+
+        </p>
+
+    </div>
+
+
+    <!-- GRAPH 2 -->
+
+    <div class="card">
+
+        <div class="card-title">
+            Expected Calibration Error
+        </div>
+
+        <div class="performance-chart">
+
+            <canvas id="eceChart"></canvas>
+
+        </div>
+
+        <p class="chart-description">
+
+            Lower ECE indicates better alignment between
+            predicted confidence and observed correctness.
+
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- CLASSIFICATION TABLE -->
+
+<details class="details-panel">
+
+    <summary>
+        Complete Classification and Calibration Metrics
+    </summary>
+
+    <div class="details-content">
+
+        <div class="table-scroll">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>Model</th>
+                        <th>Accuracy</th>
+                        <th>Balanced Accuracy</th>
+                        <th>Precision</th>
+                        <th>Recall</th>
+                        <th>Specificity</th>
+                        <th>F1-Score</th>
+                        <th>AUROC</th>
+                        <th>ECE</th>
+                        <th>Brier Score</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="classificationTableBody"></tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</details>
+
+
+<!-- SECTION 2: CONFORMAL PREDICTION -->
+
+<div class="section-heading">
+
+    <h2>
+        <i class="fa-solid fa-shield-halved"></i>
+        Conformal Prediction
+    </h2>
+
+    <p>
+        Evaluate empirical coverage and prediction set
+        efficiency using MAPIE and TorchCP.
+    </p>
+
+</div>
+
+
+<div class="performance-chart-grid">
+
+    <!-- GRAPH 3 -->
+
+    <div class="card">
+
+        <div class="card-title">
+            Target vs Empirical Coverage
+        </div>
+
+        <div class="performance-chart">
+
+            <canvas id="coverageChart"></canvas>
+
+        </div>
+
+        <p class="chart-description">
+
+            Compares observed MAPIE and TorchCP coverage
+            against the intended 90% and 95% coverage levels.
+
+        </p>
+
+    </div>
+
+
+    <!-- GRAPH 4 -->
+
+    <div class="card">
+
+        <div class="card-title">
+            Average Prediction Set Size
+        </div>
+
+        <div class="performance-chart">
+
+            <canvas id="setSizeChart"></canvas>
+
+        </div>
+
+        <p class="chart-description">
+
+            Smaller prediction sets are more informative
+            when sufficient empirical coverage is maintained.
+
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- FRAMEWORK COMPARISON TABLE -->
+
+<details class="details-panel">
+
+    <summary>
+        MAPIE and TorchCP Comparison
+    </summary>
+
+    <div class="details-content">
+
+        <div class="table-scroll">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>Model</th>
+                        <th>Framework</th>
+                        <th>Method</th>
+                        <th>Target Coverage</th>
+                        <th>Actual Coverage</th>
+                        <th>Coverage Shortfall (pp)</th>
+                        <th>Average Set Size</th>
+                        <th>Normal Coverage</th>
+                        <th>Pneumonia Coverage</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="frameworkTableBody"></tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</details>
+
+
+<!-- FRAMEWORK AGREEMENT TABLE -->
+
+<details class="details-panel">
+
+    <summary>
+        Conformal Framework Agreement
+    </summary>
+
+    <div class="details-content">
+
+        <div class="table-scroll">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>Model</th>
+                        <th>Target Coverage</th>
+                        <th>Matching Sets</th>
+                        <th>Different Sets</th>
+                        <th>Agreement</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="frameworkAgreementBody"></tbody>
+
+            </table>
+
+        </div>
+
+        <p class="chart-description">
+
+            Agreement measures whether MAPIE and TorchCP
+            produce identical prediction sets.
+            It does not measure classification accuracy.
+
+        </p>
+
+    </div>
+
+</details>
+
+
+<!-- SECTION 3: CORRUPTION ROBUSTNESS -->
+
+<div class="section-heading">
+
+    <h2>
+        <i class="fa-solid fa-layer-group"></i>
+        Corruption Robustness
+    </h2>
+
+    <p>
+        Evaluate classification accuracy and conformal
+        coverage under synthetic image degradation.
+    </p>
+
+</div>
+
+
+<div class="performance-chart-grid">
+
+    <!-- GRAPH 5 -->
+
+    <div class="card">
+
+        <div class="card-title">
+            Clean vs Corrupted Accuracy
+        </div>
+
+        <div class="performance-chart">
+
+            <canvas id="robustnessChart"></canvas>
+
+        </div>
+
+        <p class="chart-description">
+
+            Compares clean accuracy, mean accuracy across
+            all corrupted conditions and mean severe
+            corruption accuracy.
+
+        </p>
+
+    </div>
+
+
+    <!-- GRAPH 6 -->
+
+    <div class="card">
+
+        <div class="card-title">
+            Conformal Coverage Under Corruption
+        </div>
+
+        <div class="performance-chart">
+
+            <canvas id="corruptedCoverageChart"></canvas>
+
+        </div>
+
+        <p class="chart-description">
+
+            Randomized APS empirical coverage averaged
+            across corruption types at each severity level,
+            using the 95% coverage target.
+
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- ROBUSTNESS TABLE -->
+
+<details class="details-panel">
+
+    <summary>
+        Model Robustness Summary
+    </summary>
+
+    <div class="details-content">
+
+        <div class="table-scroll">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>Model</th>
+                        <th>Clean Accuracy</th>
+                        <th>Mean Corrupted Accuracy</th>
+                        <th>Mean Severe Accuracy</th>
+                        <th>Mean Drop (pp)</th>
+                        <th>Severe Drop (pp)</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="robustnessTableBody"></tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</details>
+
+
+<!-- INDIVIDUAL CORRUPTION RESULTS -->
+
+<details class="details-panel">
+
+    <summary>
+        Individual Corruption Results
+    </summary>
+
+    <div class="details-content">
+
+        <div class="table-scroll">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>Model</th>
+                        <th>Corruption</th>
+                        <th>Severity</th>
+                        <th>Accuracy</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="corruptionTableBody"></tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</details>
+
+
+<!-- CORRUPTED CONFORMAL RESULTS -->
+
+<details class="details-panel">
+
+    <summary>
+        Randomized APS Coverage Results
+    </summary>
+
+    <div class="details-content">
+
+        <div class="table-scroll">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>Model</th>
+                        <th>Target Coverage</th>
+                        <th>Clean Coverage</th>
+                        <th>Mean Corrupted Coverage</th>
+                        <th>Mean Severe Coverage</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="apsTableBody"></tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</details>
+
+
+<!-- SECTION 4: MODEL CONSENSUS -->
+
+<div class="section-heading">
+
+    <h2>
+        <i class="fa-solid fa-users"></i>
+        Model Consensus
+    </h2>
+
+    <p>
+        Prediction agreement among the four models
+        on the clean test dataset.
+    </p>
+
+</div>
+
+
+<div class="consensus-strip">
+
+    <h3>Collective Model Agreement</h3>
+
+    <div class="consensus-grid">
+
+        <div class="consensus-item">
+
+            <strong id="meanAgreement">--</strong>
+
+            <span>Mean Agreement</span>
+
+        </div>
+
+        <div class="consensus-item">
+
+            <strong id="unanimousCount">--</strong>
+
+            <span>Unanimous Predictions</span>
+
+        </div>
+
+        <div class="consensus-item">
+
+            <strong id="majorityCount">--</strong>
+
+            <span>Majority Predictions</span>
+
+        </div>
+
+        <div class="consensus-item">
+
+            <strong id="tieCount">--</strong>
+
+            <span>Voting Ties</span>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<details class="details-panel">
+
+    <summary>
+        Consensus Evaluation Metrics
+    </summary>
+
+    <div class="details-content">
+
+        <div class="table-scroll">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>Metric</th>
+                        <th>Result</th>
+                    </tr>
+
+                </thead>
+
+                <tbody id="consensusTableBody"></tbody>
+
+            </table>
+
+        </div>
+
+        <p class="chart-description">
+
+            Majority voting accuracy excludes tied predictions.
+            Soft voting accuracy includes all test samples.
+            Model agreement does not guarantee correctness.
+
+        </p>
+
+    </div>
+
+</details>
+
+
+<!-- RESEARCH DISCLAIMER -->
+
+<div class="research-note">
+
+    <i class="fa-solid fa-circle-info"></i>
+
+    <strong>Research Use Only:</strong>
+
+    These results represent experimental performance on
+    research datasets. They do not establish clinical
+    validity or diagnostic safety.
+
+</div>
+
+
+<!-- DJANGO DATA -->
+
+{{ performance|json_script:"performanceData" }}
+
+{{ classification_results|json_script:"classificationData" }}
+
+{{ framework_results|json_script:"frameworkData" }}
+
+{{ framework_agreement|json_script:"frameworkAgreementData" }}
+
+{{ consensus_summary|json_script:"consensusData" }}
+
+
+{% endif %}
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+
+(function () {
+
+    // ==========================================
+    // READ DJANGO DATA
+    // ==========================================
+
+    function readJSON(id, fallback) {
+
+        const element = document.getElementById(id);
+
+        if (!element) {
+            return fallback;
+        }
+
+        try {
+
+            let result = JSON.parse(element.textContent);
+
+            if (typeof result === "string") {
+                result = JSON.parse(result);
+            }
+
+            return result ?? fallback;
+
+        } catch (error) {
+
+            console.error("JSON error:", id, error);
+
+            return fallback;
+
+        }
+
+    }
+
+
+    const performance = readJSON("performanceData", {});
+
+    const cleanResults = readJSON("classificationData", []);
+
+    const frameworkResults = readJSON("frameworkData", []);
+
+    const frameworkAgreement = readJSON(
+        "frameworkAgreementData", []
+    );
+
+    const consensus = readJSON("consensusData", {});
+
+
+    const allClassificationResults =
+        performance.classification?.all_classification_results || [];
+
+    const allConformalResults =
+        performance.conformal?.all_conformal_results || [];
+
+
+    const modelNames = cleanResults.map(
+        row => row.model_name || row.model
+    );
+
+
+    const colors = [
+
+        "#0d9488",
+        "#2563eb",
+        "#f59e0b",
+        "#8b5cf6"
+
+    ];
+
+
+    // ==========================================
+    // HELPER FUNCTIONS
+    // ==========================================
+
+    function number(value) {
+
+        if (
+            value === null ||
+            value === undefined ||
+            value === ""
+        ) {
+            return null;
+        }
+
+        const result = Number(value);
+
+        return Number.isFinite(result) ? result : null;
+
+    }
+
+
+    function percent(value) {
+
+        const result = number(value);
+
+        if (result === null) {
+            return null;
+        }
+
+        return Math.abs(result) <= 1
+            ? result * 100
+            : result;
+
+    }
+
+
+    function fixed(value, digits = 2) {
+
+        const result = number(value);
+
+        return result === null
+            ? "N/A"
+            : result.toFixed(digits);
+
+    }
+
+
+    function percentText(value) {
+
+        const result = percent(value);
+
+        return result === null
+            ? "N/A"
+            : result.toFixed(2) + "%";
+
+    }
+
+
+    function directPercent(value) {
+
+        const result = number(value);
+
+        return result === null
+            ? "N/A"
+            : result.toFixed(2) + "%";
+
+    }
+
+
+    function average(values) {
+
+        const valid = values.filter(
+            value => value !== null && Number.isFinite(value)
+        );
+
+        if (valid.length === 0) {
+            return null;
+        }
+
+        return valid.reduce(
+            (total, value) => total + value, 0
+        ) / valid.length;
+
+    }
+
+
+    function normalize(value) {
+
+        return String(value || "")
+            .toLowerCase()
+            .replace(/matched/g, "")
+            .replace(/[^a-z0-9]/g, "");
+
+    }
+
+
+    function sameModel(row, model) {
+
+        return [
+
+            row.model,
+            row.model_name,
+            row.model_key
+
+        ].some(
+            value => normalize(value) === normalize(model)
+        );
+
+    }
+
+
+    function modelName(row) {
+
+        return row.model_name ||
+               row.model ||
+               row.model_key ||
+               "Unknown";
+
+    }
+
+
+    function setText(id, value) {
+
+        const element = document.getElementById(id);
+
+        if (element) {
+            element.textContent = value ?? "N/A";
+        }
+
+    }
+
+
+    function addRow(id, values, className = "") {
+
+        const body = document.getElementById(id);
+
+        if (!body) {
+            return;
+        }
+
+        const row = document.createElement("tr");
+
+        row.className = className;
+
+        values.forEach(value => {
+
+            const cell = document.createElement("td");
+
+            cell.textContent = value ?? "N/A";
+
+            row.appendChild(cell);
+
+        });
+
+        body.appendChild(row);
+
+    }
+
+
+    // ==========================================
+    // SUMMARY CARDS
+    // ==========================================
+
+    setText("totalModels", cleanResults.length);
+
+
+    const validResults = cleanResults.filter(
+        row => percent(row.accuracy) !== null
+    );
+
+
+    const bestModel = validResults.length
+
+        ? validResults.reduce((best, current) =>
+
+            percent(current.accuracy) >
+            percent(best.accuracy)
+
+                ? current
+                : best
+
+        )
+
+        : null;
+
+
+    if (bestModel) {
+
+        setText(
+            "bestAccuracy",
+            percentText(bestModel.accuracy)
+        );
+
+        setText(
+            "bestModelName",
+            modelName(bestModel)
+        );
+
+    }
+
+
+    // ==========================================
+    // CLASSIFICATION TABLE
+    // ==========================================
+
+    cleanResults.forEach(row => {
+
+        addRow(
+
+            "classificationTableBody",
+
+            [
+
+                modelName(row),
+
+                percentText(row.accuracy),
+
+                percentText(row.balanced_accuracy),
+
+                percentText(row.precision),
+
+                percentText(row.recall),
+
+                percentText(row.specificity),
+
+                percentText(row.f1_score),
+
+                fixed(row.auroc, 4),
+
+                percentText(row.ece_15_bins),
+
+                fixed(row.brier_score, 4)
+
+            ],
+
+            row === bestModel ? "best-row" : ""
+
+        );
+
+    });
+
+
+    // ==========================================
+    // CONFORMAL TABLES
+    // ==========================================
+
+    frameworkResults.forEach(row => {
+
+        const target = percent(row.target_coverage);
+
+        const actual = percent(row.empirical_coverage);
+
+        const gap = target !== null && actual !== null
+
+            ? target - actual
+
+            : null;
+
+
+        addRow("frameworkTableBody", [
+
+            modelName(row),
+
+            row.framework,
+
+            row.method,
+
+            directPercent(target),
+
+            directPercent(actual),
+
+            fixed(gap),
+
+            fixed(row.average_set_size, 4),
+
+            percentText(row.normal_coverage),
+
+            percentText(row.pneumonia_coverage)
+
+        ]);
+
+    });
+
+
+    frameworkAgreement.forEach(row => {
+
+        addRow("frameworkAgreementBody", [
+
+            modelName(row),
+
+            percentText(row.target_coverage),
+
+            row.matching_sets,
+
+            row.different_sets,
+
+            percentText(row.framework_agreement)
+
+        ]);
+
+    });
+
+
+    // ==========================================
+    // ROBUSTNESS CALCULATIONS
+    // ==========================================
+
+    const robustnessResults = modelNames.map(name => {
+
+        const clean = cleanResults.find(
+            row => sameModel(row, name)
+        );
+
+
+        const corrupted = allClassificationResults.filter(
+
+            row => sameModel(row, name) &&
+                   Number(row.severity) > 0
+
+        );
+
+
+        const severe = corrupted.filter(
+
+            row => Number(row.severity) === 3
+
+        );
+
+
+        const cleanAccuracy = clean
+
+            ? percent(clean.accuracy)
+
+            : null;
+
+
+        const meanCorrupted = average(
+
+            corrupted.map(row => percent(row.accuracy))
+
+        );
+
+
+        const meanSevere = average(
+
+            severe.map(row => percent(row.accuracy))
+
+        );
+
+
+        return {
+
+            model: name,
+
+            cleanAccuracy: cleanAccuracy,
+
+            meanCorrupted: meanCorrupted,
+
+            meanSevere: meanSevere,
+
+            meanDrop:
+
+                cleanAccuracy !== null &&
+                meanCorrupted !== null
+
+                    ? cleanAccuracy - meanCorrupted
+
+                    : null,
+
+            severeDrop:
+
+                cleanAccuracy !== null &&
+                meanSevere !== null
+
+                    ? cleanAccuracy - meanSevere
+
+                    : null
+
+        };
+
+    });
+
+
+    robustnessResults.forEach(row => {
+
+        addRow("robustnessTableBody", [
+
+            row.model,
+
+            directPercent(row.cleanAccuracy),
+
+            directPercent(row.meanCorrupted),
+
+            directPercent(row.meanSevere),
+
+            fixed(row.meanDrop),
+
+            fixed(row.severeDrop)
+
+        ]);
+
+    });
+
+
+    // ==========================================
+    // INDIVIDUAL CORRUPTION TABLE
+    // ==========================================
+
+    const corruptionNames = {
+
+        clean: "Original",
+
+        gaussian_noise: "Gaussian Noise",
+
+        gaussian_blur: "Gaussian Blur",
+
+        brightness: "Reduced Brightness",
+
+        contrast: "Reduced Contrast"
+
+    };
+
+
+    allClassificationResults
+
+        .filter(row => Number(row.severity) > 0)
+
+        .forEach(row => {
+
+            addRow("corruptionTableBody", [
+
+                modelName(row),
+
+                corruptionNames[row.corruption] ||
+                row.corruption,
+
+                row.severity,
+
+                percentText(row.accuracy)
+
+            ]);
+
+        });
+
+
+    // ==========================================
+    // RANDOMIZED APS COVERAGE
+    // ==========================================
+
+    function apsRows(model, target) {
+
+        return allConformalResults.filter(row =>
+
+            sameModel(row, model) &&
+
+            normalize(row.method) === "randomizedaps" &&
+
+            percent(row.target_coverage) === target
+
+        );
+
+    }
+
+
+    modelNames.forEach(model => {
+
+        [90, 95].forEach(target => {
+
+            const rows = apsRows(model, target);
+
+            const clean = rows.filter(
+                row => Number(row.severity) === 0
+            );
+
+            const corrupted = rows.filter(
+                row => Number(row.severity) > 0
+            );
+
+            const severe = rows.filter(
+                row => Number(row.severity) === 3
+            );
+
+
+            addRow("apsTableBody", [
+
+                model,
+
+                target + "%",
+
+                directPercent(average(
+
+                    clean.map(
+                        row => percent(row.empirical_coverage)
+                    )
+
+                )),
+
+                directPercent(average(
+
+                    corrupted.map(
+                        row => percent(row.empirical_coverage)
+                    )
+
+                )),
+
+                directPercent(average(
+
+                    severe.map(
+                        row => percent(row.empirical_coverage)
+                    )
+
+                ))
+
+            ]);
+
+        });
+
+    });
+
+
+    // ==========================================
+    // CONSENSUS RESULTS
+    // ==========================================
+
+    setText(
+
+        "meanAgreement",
+
+        directPercent(consensus.mean_model_agreement)
+
+    );
+
+    setText(
+
+        "unanimousCount",
+
+        consensus.unanimous_count
+
+    );
+
+    setText(
+
+        "majorityCount",
+
+        consensus.majority_count
+
+    );
+
+    setText(
+
+        "tieCount",
+
+        consensus.tie_count
+
+    );
+
+
+    const consensusMetrics = [
+
+        [
+            "Total Test Images",
+            consensus.total_test_images
+        ],
+
+        [
+            "Mean Model Agreement",
+            directPercent(consensus.mean_model_agreement)
+        ],
+
+        [
+            "Unanimous Predictions",
+            consensus.unanimous_count
+        ],
+
+        [
+            "Majority Predictions",
+            consensus.majority_count
+        ],
+
+        [
+            "Voting Ties",
+            consensus.tie_count
+        ],
+
+        [
+            "Majority Voting Accuracy (Non-tied)",
+            directPercent(
+                consensus.majority_voting_accuracy_non_tied
+            )
+        ],
+
+        [
+            "Majority Voting Decision Rate",
+            directPercent(
+                consensus.majority_voting_decision_rate
+            )
+        ],
+
+        [
+            "Soft Voting Accuracy",
+            directPercent(
+                consensus.soft_voting_accuracy
+            )
+        ]
+
+    ];
+
+
+    consensusMetrics.forEach(row => {
+
+        addRow("consensusTableBody", row);
+
+    });
+
+
+    // ==========================================
+    // CHART HELPER FUNCTIONS
+    // ==========================================
+
+    function chartMessage(canvas, message) {
+
+        canvas.style.display = "none";
+
+        const paragraph = document.createElement("p");
+
+        paragraph.className = "chart-message";
+
+        paragraph.textContent = message;
+
+        canvas.parentElement.appendChild(paragraph);
+
+    }
+
+
+    function createChart(id, type, labels, datasets, options) {
+
+        const canvas = document.getElementById(id);
+
+        if (!canvas) {
+            return;
+        }
+
+
+        if (typeof Chart === "undefined") {
+
+            chartMessage(
+                canvas,
+                "Chart.js library is unavailable."
+            );
+
+            return;
+
+        }
+
+
+        const hasData = datasets.some(dataset =>
+
+            dataset.data.some(value =>
+
+                value !== null &&
+                Number.isFinite(value)
+
+            )
+
+        );
+
+
+        if (!hasData) {
+
+            chartMessage(
+                canvas,
+                "Experimental data is unavailable."
+            );
+
+            return;
+
+        }
+
+
+        try {
+
+            new Chart(canvas, {
+
+                type: type,
+
+                data: {
+
+                    labels: labels,
+
+                    datasets: datasets
+
+                },
+
+                options: options
+
+            });
+
+        } catch (error) {
+
+            console.error("Chart error:", id, error);
+
+            chartMessage(
+                canvas,
+                "Unable to display this chart."
+            );
+
+        }
+
+    }
+
+
+    function barDataset(label, values, color) {
+
+        return {
+
+            label: label,
+
+            data: values,
+
+            backgroundColor: color,
+
+            borderRadius: 5,
+
+            maxBarThickness: 45
+
+        };
+
+    }
+
+
+    function lineDataset(label, values, color) {
+
+        return {
+
+            label: label,
+
+            data: values,
+
+            borderColor: color,
+
+            backgroundColor: color,
+
+            borderWidth: 2.5,
+
+            pointRadius: 4,
+
+            tension: 0,
+
+            fill: false,
+
+            spanGaps: false
+
+        };
+
+    }
+
+
+    function chartOptions(axisTitle, maximum = null) {
+
+        const yAxis = {
+
+            beginAtZero: true,
+
+            title: {
+
+                display: true,
+
+                text: axisTitle
+
+            }
+
+        };
+
+
+        if (maximum !== null) {
+
+            yAxis.max = maximum;
+
+        }
+
+
+        return {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            interaction: {
+
+                mode: "index",
+
+                intersect: false
+
+            },
+
+            plugins: {
+
+                legend: {
+
+                    position: "bottom",
+
+                    labels: {
+
+                        boxWidth: 12,
+
+                        font: {
+
+                            size: 11
+
+                        }
+
+                    }
+
+                }
+
+            },
+
+            scales: {
+
+                y: yAxis,
+
+                x: {
+
+                    grid: {
+
+                        display: false
+
+                    },
+
+                    ticks: {
+
+                        font: {
+
+                            size: 10
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        };
+
+    }
+
+
+    // ==========================================
+    // GRAPH 1: CLASSIFICATION METRICS
+    // ==========================================
+
+    createChart(
+
+        "classificationChart",
+
+        "bar",
+
+        modelNames,
+
+        [
+
+            barDataset(
+
+                "Accuracy",
+
+                cleanResults.map(
+                    row => percent(row.accuracy)
+                ),
+
+                "#0d9488"
+
+            ),
+
+            barDataset(
+
+                "Precision",
+
+                cleanResults.map(
+                    row => percent(row.precision)
+                ),
+
+                "#2563eb"
+
+            ),
+
+            barDataset(
+
+                "Recall",
+
+                cleanResults.map(
+                    row => percent(row.recall)
+                ),
+
+                "#f59e0b"
+
+            ),
+
+            barDataset(
+
+                "F1-Score",
+
+                cleanResults.map(
+                    row => percent(row.f1_score)
+                ),
+
+                "#8b5cf6"
+
+            )
+
+        ],
+
+        chartOptions("Performance (%)", 100)
+
+    );
+
+
+    // ==========================================
+    // GRAPH 2: EXPECTED CALIBRATION ERROR
+    // ==========================================
+
+    const eceOptions = chartOptions("ECE (%)");
+
+    eceOptions.plugins.legend.display = false;
+
+
+    createChart(
+
+        "eceChart",
+
+        "bar",
+
+        modelNames,
+
+        [
+
+            barDataset(
+
+                "Expected Calibration Error",
+
+                cleanResults.map(
+                    row => percent(row.ece_15_bins)
+                ),
+
+                modelNames.map(
+                    (name, index) => colors[index % colors.length]
+                )
+
+            )
+
+        ],
+
+        eceOptions
+
+    );
+
+
+    // ==========================================
+    // CONFORMAL CHART DATA
+    // ==========================================
+
+    function frameworkValues(framework, target, field) {
+
+        return modelNames.map(model => {
+
+            const row = frameworkResults.find(item =>
+
+                sameModel(item, model) &&
+
+                normalize(item.framework) ===
+                normalize(framework) &&
+
+                percent(item.target_coverage) === target
+
+            );
+
+
+            if (!row) {
+                return null;
+            }
+
+
+            return field === "empirical_coverage"
+
+                ? percent(row[field])
+
+                : number(row[field]);
+
+        });
+
+    }
+
+
+    // ==========================================
+    // GRAPH 3: TARGET VS EMPIRICAL COVERAGE
+    // ==========================================
+
+    const coverageDatasets = [
+
+        barDataset(
+
+            "MAPIE 90%",
+
+            frameworkValues(
+                "MAPIE", 90, "empirical_coverage"
+            ),
+
+            "#2563eb"
+
+        ),
+
+        barDataset(
+
+            "TorchCP 90%",
+
+            frameworkValues(
+                "TorchCP", 90, "empirical_coverage"
+            ),
+
+            "#60a5fa"
+
+        ),
+
+        barDataset(
+
+            "MAPIE 95%",
+
+            frameworkValues(
+                "MAPIE", 95, "empirical_coverage"
+            ),
+
+            "#0d9488"
+
+        ),
+
+        barDataset(
+
+            "TorchCP 95%",
+
+            frameworkValues(
+                "TorchCP", 95, "empirical_coverage"
+            ),
+
+            "#5eead4"
+
+        )
+
+    ];
+
+
+    // Add target reference lines only when actual data exists.
+
+    const coverageAvailable = coverageDatasets.some(
+
+        dataset => dataset.data.some(
+            value => value !== null
+        )
+
+    );
+
+
+    if (coverageAvailable) {
+
+        coverageDatasets.push({
+
+            ...lineDataset(
+
+                "90% Target",
+
+                modelNames.map(() => 90),
+
+                "#f59e0b"
+
+            ),
+
+            type: "line",
+
+            borderDash: [6, 4],
+
+            pointRadius: 0
+
+        });
+
+
+        coverageDatasets.push({
+
+            ...lineDataset(
+
+                "95% Target",
+
+                modelNames.map(() => 95),
+
+                "#dc2626"
+
+            ),
+
+            type: "line",
+
+            borderDash: [6, 4],
+
+            pointRadius: 0
+
+        });
+
+    }
+
+
+    createChart(
+
+        "coverageChart",
+
+        "bar",
+
+        modelNames,
+
+        coverageDatasets,
+
+        chartOptions("Empirical Coverage (%)", 100)
+
+    );
+
+
+    // ==========================================
+    // GRAPH 4: AVERAGE PREDICTION SET SIZE
+    // ==========================================
+
+    createChart(
+
+        "setSizeChart",
+
+        "bar",
+
+        modelNames,
+
+        [
+
+            barDataset(
+
+                "MAPIE 90%",
+
+                frameworkValues(
+                    "MAPIE", 90, "average_set_size"
+                ),
+
+                "#2563eb"
+
+            ),
+
+            barDataset(
+
+                "TorchCP 90%",
+
+                frameworkValues(
+                    "TorchCP", 90, "average_set_size"
+                ),
+
+                "#60a5fa"
+
+            ),
+
+            barDataset(
+
+                "MAPIE 95%",
+
+                frameworkValues(
+                    "MAPIE", 95, "average_set_size"
+                ),
+
+                "#0d9488"
+
+            ),
+
+            barDataset(
+
+                "TorchCP 95%",
+
+                frameworkValues(
+                    "TorchCP", 95, "average_set_size"
+                ),
+
+                "#5eead4"
+
+            )
+
+        ],
+
+        chartOptions("Average Number of Classes", 2)
+
+    );
+
+
+    // ==========================================
+    // GRAPH 5: CLEAN VS CORRUPTED ACCURACY
+    // ==========================================
+
+    createChart(
+
+        "robustnessChart",
+
+        "bar",
+
+        modelNames,
+
+        [
+
+            barDataset(
+
+                "Clean Accuracy",
+
+                robustnessResults.map(
+                    row => row.cleanAccuracy
+                ),
+
+                "#0d9488"
+
+            ),
+
+            barDataset(
+
+                "Mean Corrupted Accuracy",
+
+                robustnessResults.map(
+                    row => row.meanCorrupted
+                ),
+
+                "#f59e0b"
+
+            ),
+
+            barDataset(
+
+                "Mean Severe Accuracy",
+
+                robustnessResults.map(
+                    row => row.meanSevere
+                ),
+
+                "#ef4444"
+
+            )
+
+        ],
+
+        chartOptions("Accuracy (%)", 100)
+
+    );
+
+
+    // ==========================================
+    // GRAPH 6: COVERAGE UNDER CORRUPTION
+    // ==========================================
+
+    const apsDatasets = modelNames.map((model, index) => {
+
+        const rows = apsRows(model, 95);
+
+        const values = [0, 1, 2, 3].map(severity => {
+
+            const selected = rows.filter(
+
+                row => Number(row.severity) === severity
+
+            );
+
+
+            return average(
+
+                selected.map(
+
+                    row => percent(row.empirical_coverage)
+
+                )
+
+            );
+
+        });
+
+
+        return lineDataset(
+
+            model,
+
+            values,
+
+            colors[index % colors.length]
+
+        );
+
+    });
+
+
+    const apsAvailable = apsDatasets.some(
+
+        dataset => dataset.data.some(
+            value => value !== null
+        )
+
+    );
+
+
+    if (apsAvailable) {
+
+        apsDatasets.push({
+
+            ...lineDataset(
+
+                "95% Target",
+
+                [95, 95, 95, 95],
+
+                "#dc2626"
+
+            ),
+
+            borderDash: [6, 4],
+
+            pointRadius: 0
+
+        });
+
+    }
+
+
+    createChart(
+
+        "corruptedCoverageChart",
+
+        "line",
+
+        ["Original", "Mild", "Moderate", "Severe"],
+
+        apsDatasets,
+
+        chartOptions("Empirical Coverage (%)", 100)
+
+    );
+
+
+    // ==========================================
+    // EMPTY TABLE HANDLING
+    // ==========================================
+
+    document.querySelectorAll(".table-scroll tbody")
+
+        .forEach(body => {
+
+            if (body.children.length === 0) {
+
+                const table = body.closest("table");
+
+                const row = document.createElement("tr");
+
+                const cell = document.createElement("td");
+
+                cell.colSpan = table.querySelectorAll(
+                    "thead th"
+                ).length;
+
+                cell.textContent =
+                    "Experimental results are unavailable.";
+
+                cell.style.textAlign = "center";
+
+                cell.style.color = "#64748b";
+
+                row.appendChild(cell);
+
+                body.appendChild(row);
+
+            }
+
+        });
+
+})();
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,3232 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Conformal Prediction | MedVision AI{% endblock %}
+
+{% block page_title %}Conformal Prediction{% endblock %}
+
+{% block extra_css %}
+
+<style>
+
+    .conformal-hero {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(120deg, #0b192e, #312e81, #0f766e);
+        padding: 40px;
+        border-radius: 23px;
+        color: white;
+        margin-bottom: 28px;
+        min-height: 250px;
+        display: flex;
+        align-items: center;
+    }
+
+    .conformal-hero-content {
+        position: relative;
+        z-index: 2;
+        max-width: 75%;
+    }
+
+    .conformal-tag {
+        display: inline-block;
+        background: #ffffff15;
+        border: 1px solid #ffffff30;
+        padding: 9px 16px;
+        border-radius: 30px;
+        font-size: 11px;
+        letter-spacing: 1.5px;
+        color: #c4b5fd;
+    }
+
+    .conformal-hero h1 {
+        font-size: clamp(28px, 4vw, 42px);
+        font-weight: 800;
+        letter-spacing: -1px;
+        margin: 18px 0;
+    }
+
+    .conformal-hero p {
+        color: #cbd5e1;
+        font-size: 14px;
+        line-height: 1.9;
+        max-width: 680px;
+    }
+
+    .hero-shield {
+        position: absolute;
+        right: 45px;
+        font-size: 145px;
+        color: #c4b5fd;
+        opacity: 0.65;
+        animation: floatingShield 4s ease-in-out infinite;
+    }
+
+    @keyframes floatingShield {
+        0%, 100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-12px);
+        }
+    }
+
+    /* FRAMEWORK CARDS */
+
+    .framework-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+        margin-bottom: 28px;
+    }
+
+    .framework-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 25px;
+        border-top: 4px solid var(--accent);
+        transition: 0.3s;
+    }
+
+    .framework-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 25px #0f172a12;
+    }
+
+    .framework-icon {
+        width: 55px;
+        height: 55px;
+        border-radius: 15px;
+        background: var(--soft);
+        color: var(--accent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 25px;
+        margin-bottom: 18px;
+    }
+
+    .framework-card h3 {
+        font-size: 18px;
+        margin-bottom: 12px;
+    }
+
+    .framework-card p {
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.8;
+    }
+
+    .method-tag {
+        display: inline-block;
+        margin-top: 18px;
+        padding: 7px 12px;
+        border-radius: 20px;
+        background: var(--soft);
+        color: var(--accent);
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    /* SHARED IMAGE WORKSPACE */
+
+    .analysis-layout {
+        display: grid;
+        grid-template-columns: 1fr 1.2fr;
+        gap: 24px;
+        margin-bottom: 25px;
+    }
+
+    .analysis-layout .card {
+        margin-bottom: 0;
+    }
+
+    .xray-viewer {
+        position: relative;
+        min-height: 340px;
+        background: radial-gradient(
+            ellipse at center,
+            #1e293b,
+            #050b14
+        );
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 35px 20px;
+        overflow: hidden;
+    }
+
+    .xray-viewer img {
+        max-width: 100%;
+        max-height: 350px;
+        object-fit: contain;
+        border-radius: 7px;
+        cursor: zoom-in;
+    }
+
+    .viewer-label {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        background: #ffffff15;
+        color: #c4b5fd;
+        font-size: 10px;
+        letter-spacing: 1px;
+        padding: 7px 11px;
+        border-radius: 6px;
+    }
+
+    .viewer-toolbar {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 16px;
+    }
+
+    .image-filename {
+        background: #f5f3ff;
+        border: 1px solid #ddd6fe;
+        color: #475569;
+        padding: 14px;
+        border-radius: 10px;
+        margin-top: 16px;
+        font-size: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .image-filename i {
+        color: #7c3aed;
+        margin-right: 7px;
+    }
+
+    .ready-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: #ecfdf5;
+        color: #047857;
+        border: 1px solid #a7f3d0;
+        padding: 8px 13px;
+        border-radius: 30px;
+        font-size: 11px;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    .analysis-icon {
+        width: 75px;
+        height: 75px;
+        border-radius: 22px;
+        background: linear-gradient(135deg, #ede9fe, #ccfbf1);
+        color: #7c3aed;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        margin-bottom: 20px;
+    }
+
+    .analysis-details h2 {
+        font-size: 25px;
+        margin-bottom: 15px;
+        letter-spacing: -0.5px;
+    }
+
+    .analysis-details > p {
+        font-size: 13px;
+        line-height: 1.9;
+        color: #64748b;
+        margin-bottom: 20px;
+    }
+
+    .analysis-feature {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 13px;
+        margin-bottom: 10px;
+        font-size: 12px;
+        color: #334155;
+    }
+
+    .analysis-feature i {
+        color: #7c3aed;
+        width: 23px;
+        text-align: center;
+        font-size: 17px;
+    }
+
+    .analyze-button {
+        width: 100%;
+        margin-top: 20px;
+        padding: 16px;
+        justify-content: center;
+    }
+
+    .completed-message {
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        color: #047857;
+        border-radius: 12px;
+        padding: 18px;
+        margin-top: 20px;
+        font-size: 13px;
+        line-height: 1.8;
+    }
+
+    .completed-message p {
+        margin-top: 7px;
+    }
+
+    /* EMPTY WORKSPACE */
+
+    .no-image-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 22px;
+        padding: 55px 25px;
+        text-align: center;
+        margin-bottom: 28px;
+    }
+
+    .no-image-icon {
+        width: 100px;
+        height: 100px;
+        background: #ede9fe;
+        color: #7c3aed;
+        border-radius: 27px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 42px;
+        margin: 0 auto 25px;
+    }
+
+    .no-image-card h2 {
+        font-size: 25px;
+        margin-bottom: 13px;
+    }
+
+    .no-image-card p {
+        max-width: 550px;
+        margin: 0 auto 25px;
+        font-size: 14px;
+        line-height: 1.9;
+        color: #64748b;
+    }
+
+    /* COVERAGE TARGETS */
+
+    .coverage-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+        margin-top: 25px;
+        margin-bottom: 25px;
+    }
+
+    .coverage-card {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #312e81, #6366f1);
+        border-radius: 18px;
+        padding: 27px;
+        color: white;
+    }
+
+    .coverage-card.second {
+        background: linear-gradient(135deg, #134e4a, #0d9488);
+    }
+
+    .coverage-card h2 {
+        font-size: 45px;
+        font-weight: 800;
+        margin: 12px 0;
+    }
+
+    .coverage-card h4 {
+        font-size: 13px;
+        color: #e0e7ff;
+    }
+
+    .coverage-card p {
+        color: #e2e8f0;
+        font-size: 12px;
+        line-height: 1.8;
+        max-width: 85%;
+    }
+
+    .coverage-card > i {
+        position: absolute;
+        right: 15px;
+        bottom: 10px;
+        font-size: 95px;
+        opacity: 0.15;
+    }
+
+    /* SECTION HEADINGS */
+
+    .section-heading {
+        margin: 32px 0 22px;
+        scroll-margin-top: 100px;
+    }
+
+    .section-heading h2 {
+        font-size: 23px;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+    }
+
+    .section-heading p {
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.8;
+        margin-top: 8px;
+    }
+
+    /* RESULT STATISTICS */
+
+    .result-stat {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 17px;
+        padding: 23px;
+        transition: 0.3s;
+    }
+
+    .result-stat:hover {
+        transform: translateY(-4px);
+    }
+
+    .result-stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 13px;
+        background: var(--soft);
+        color: var(--accent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 21px;
+        margin-bottom: 17px;
+    }
+
+    .result-stat p {
+        font-size: 12px;
+        color: #64748b;
+        margin-bottom: 10px;
+    }
+
+    .result-stat h2 {
+        font-size: 33px;
+        color: var(--accent);
+        font-weight: 800;
+    }
+
+    .result-stat small {
+        display: block;
+        margin-top: 10px;
+        font-size: 11px;
+        color: #64748b;
+        line-height: 1.7;
+    }
+
+    /* MODEL RESULT CARDS */
+
+    .conformal-model-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        overflow: hidden;
+        margin-bottom: 25px;
+        box-shadow: 0 6px 20px #0f172a06;
+    }
+
+    .model-header {
+        background: linear-gradient(120deg, #0b192e, #164e63);
+        color: white;
+        padding: 25px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .model-header h3 {
+        font-size: 21px;
+        margin-bottom: 10px;
+    }
+
+    .model-header p {
+        color: #cbd5e1;
+        font-size: 12px;
+        line-height: 1.8;
+    }
+
+    .model-confidence {
+        text-align: right;
+    }
+
+    .model-confidence strong {
+        font-size: 30px;
+        color: #5eead4;
+    }
+
+    .model-confidence small {
+        display: block;
+        color: #cbd5e1;
+        font-size: 11px;
+        margin-top: 5px;
+    }
+
+    .model-body {
+        padding: 25px;
+    }
+
+    .target-section {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 15px;
+        padding: 22px;
+        margin-bottom: 20px;
+    }
+
+    .target-section:last-child {
+        margin-bottom: 0;
+    }
+
+    .target-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .target-heading h4 {
+        font-size: 17px;
+        color: #312e81;
+    }
+
+    .agreement-status {
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .agreement-status.yes {
+        color: #0f766e;
+        background: #ccfbf1;
+    }
+
+    .agreement-status.no {
+        color: #92400e;
+        background: #fef3c7;
+    }
+
+    /* PREDICTION SETS */
+
+    .prediction-set-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 17px;
+    }
+
+    .prediction-set-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 20px;
+        min-width: 0;
+    }
+
+    .prediction-set-card h4 {
+        font-size: 15px;
+        margin-bottom: 7px;
+    }
+
+    .prediction-set-card > p {
+        color: #64748b;
+        font-size: 11px;
+        line-height: 1.7;
+    }
+
+    .set-display {
+        padding: 17px 10px;
+        border-radius: 10px;
+        text-align: center;
+        font-size: 13px;
+        font-weight: 700;
+        margin: 18px 0;
+        overflow-wrap: anywhere;
+    }
+
+    .set-empty {
+        background: #fee2e2;
+        border: 1px solid #fecaca;
+        color: #b91c1c;
+    }
+
+    .set-single {
+        background: #ccfbf1;
+        border: 1px solid #99f6e4;
+        color: #0f766e;
+    }
+
+    .set-double {
+        background: #fef3c7;
+        border: 1px solid #fde68a;
+        color: #92400e;
+    }
+
+    .set-size-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 12px 0;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 12px;
+        color: #64748b;
+    }
+
+    .set-size-row strong {
+        color: #172b42;
+    }
+
+    .set-interpretation {
+        font-size: 11px;
+        line-height: 1.8;
+        color: #64748b;
+        margin-top: 14px;
+    }
+
+    /* EXPLANATION CARDS */
+
+    .meaning-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .meaning-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 17px;
+        padding: 25px;
+    }
+
+    .meaning-card i {
+        font-size: 30px;
+        color: var(--accent);
+        margin-bottom: 18px;
+    }
+
+    .meaning-card h3 {
+        font-size: 16px;
+        margin-bottom: 13px;
+    }
+
+    .meaning-card p {
+        color: #64748b;
+        font-size: 12px;
+        line-height: 1.9;
+    }
+
+    .meaning-example {
+        margin: 18px 0;
+        padding: 15px;
+        border-radius: 9px;
+        text-align: center;
+        background: var(--soft);
+        color: var(--accent);
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    /* WORKFLOW */
+
+    .workflow-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .workflow-step {
+        padding: 23px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        text-align: center;
+    }
+
+    .step-number {
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        background: #7c3aed;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        font-weight: 700;
+        margin: 0 auto 17px;
+    }
+
+    .workflow-step i {
+        font-size: 29px;
+        color: #7c3aed;
+        margin-bottom: 15px;
+    }
+
+    .workflow-step h4 {
+        font-size: 14px;
+        margin-bottom: 10px;
+    }
+
+    .workflow-step p {
+        font-size: 12px;
+        color: #64748b;
+        line-height: 1.8;
+    }
+
+    /* RESPONSIVE DESIGN */
+
+    @media (max-width: 1100px) {
+
+        .framework-grid,
+        .meaning-grid,
+        .workflow-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+    }
+
+    @media (max-width: 800px) {
+
+        .analysis-layout,
+        .prediction-set-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .conformal-hero-content {
+            max-width: 100%;
+        }
+
+        .hero-shield {
+            opacity: 0.12;
+            right: 15px;
+        }
+
+    }
+
+    @media (max-width: 550px) {
+
+        .conformal-hero {
+            padding: 25px;
+        }
+
+        .framework-grid,
+        .meaning-grid,
+        .coverage-grid,
+        .workflow-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .model-body,
+        .target-section {
+            padding: 15px;
+        }
+
+        .model-confidence {
+            text-align: left;
+        }
+
+        .xray-viewer {
+            min-height: 260px;
+        }
+
+        .no-image-card {
+            padding: 35px 20px;
+        }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .hero-shield {
+            animation: none;
+        }
+
+    }
+
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+
+<!-- HERO SECTION -->
+
+<section class="conformal-hero">
+
+    <div class="conformal-hero-content">
+
+        <span class="conformal-tag">
+
+            <i class="fa-solid fa-shield-halved"></i>
+
+            RELIABLE ARTIFICIAL INTELLIGENCE
+
+        </span>
+
+        <h1>Conformal Prediction</h1>
+
+        <p>
+
+            Explore uncertainty-aware medical image
+            classification through calibrated prediction
+            sets. Compare MAPIE, TorchCP and Randomized
+            Adaptive Prediction Sets across four
+            classification models at 90% and 95%
+            target coverage levels.
+
+        </p>
+
+    </div>
+
+    <i class="fa-solid fa-shield-halved hero-shield"
+       aria-hidden="true"></i>
+
+</section>
+
+
+<!-- FRAMEWORK INFORMATION -->
+
+<div class="framework-grid">
+
+    <div class="framework-card"
+         style="--accent:#7c3aed;--soft:#ede9fe;">
+
+        <div class="framework-icon">
+
+            <i class="fa-solid fa-shield"></i>
+
+        </div>
+
+        <h3>MAPIE</h3>
+
+        <p>
+
+            Model Agnostic Prediction Interval Estimator
+            provides conformal classification prediction
+            sets using calibrated nonconformity scores.
+
+        </p>
+
+        <span class="method-tag">
+
+            LAC Method
+
+        </span>
+
+    </div>
+
+
+    <div class="framework-card"
+         style="--accent:#ea580c;--soft:#ffedd5;">
+
+        <div class="framework-icon">
+
+            <i class="fa-solid fa-fire"></i>
+
+        </div>
+
+        <h3>TorchCP</h3>
+
+        <p>
+
+            A PyTorch-based conformal prediction
+            framework used to construct prediction
+            sets through calibrated probability thresholds.
+
+        </p>
+
+        <span class="method-tag">
+
+            THR Method
+
+        </span>
+
+    </div>
+
+
+    <div class="framework-card"
+         style="--accent:#0d9488;--soft:#ccfbf1;">
+
+        <div class="framework-icon">
+
+            <i class="fa-solid fa-chart-pie"></i>
+
+        </div>
+
+        <h3>Randomized APS</h3>
+
+        <p>
+
+            Randomized Adaptive Prediction Sets use
+            cumulative class probabilities and
+            randomization to construct calibrated
+            prediction sets.
+
+        </p>
+
+        <span class="method-tag">
+
+            Adaptive Prediction Sets
+
+        </span>
+
+    </div>
+
+</div>
+
+
+<!-- SHARED X-RAY WORKSPACE -->
+
+{% if has_image %}
+
+<div class="analysis-layout">
+
+
+    <!-- CURRENT X-RAY -->
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-x-ray"></i>
+
+            Current Chest X-ray
+
+        </div>
+
+        <div class="xray-viewer">
+
+            <span class="viewer-label">
+
+                RADIOGRAPH VIEWER
+
+            </span>
+
+            <img id="sharedConformalImage"
+                 src="{{ image_preview }}"
+                 alt="Current selected chest X-ray"
+                 onclick="openImage(this.src)">
+
+        </div>
+
+        <div class="image-filename">
+
+            <i class="fa-solid fa-file-image"></i>
+
+            {{ image_name }}
+
+        </div>
+
+        <div class="viewer-toolbar">
+
+            <button type="button"
+                    class="btn btn-secondary"
+                    onclick="openImage(document.getElementById('sharedConformalImage').src)">
+
+                <i class="fa-solid fa-expand"></i>
+
+                Full Screen
+
+            </button>
+
+            <a href="{% url 'home' %}#upload-section"
+               class="btn btn-secondary">
+
+                <i class="fa-solid fa-rotate"></i>
+
+                Change X-ray
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- CONFORMAL ANALYSIS ACTION -->
+
+    <div class="card analysis-details">
+
+        <span class="ready-status">
+
+            <i class="fa-solid fa-circle-check"></i>
+
+            Shared X-ray Ready
+
+        </span>
+
+        <div class="analysis-icon">
+
+            <i class="fa-solid fa-shield-halved"></i>
+
+        </div>
+
+        <h2>Uncertainty Analysis</h2>
+
+        <p>
+
+            The chest X-ray selected on the dashboard
+            is automatically available for conformal
+            prediction.
+
+            Generate calibrated prediction sets without
+            uploading the image again.
+
+        </p>
+
+
+        <div class="analysis-feature">
+
+            <i class="fa-solid fa-brain"></i>
+
+            <span>Four trained classification models</span>
+
+        </div>
+
+
+        <div class="analysis-feature">
+
+            <i class="fa-solid fa-shield-halved"></i>
+
+            <span>MAPIE, TorchCP and Randomized APS</span>
+
+        </div>
+
+
+        <div class="analysis-feature">
+
+            <i class="fa-solid fa-bullseye"></i>
+
+            <span>90% and 95% target coverage levels</span>
+
+        </div>
+
+
+        <div class="analysis-feature">
+
+            <i class="fa-solid fa-layer-group"></i>
+
+            <span>24 calibrated prediction sets</span>
+
+        </div>
+
+
+        {% if analysis_status.classification %}
+
+        <div class="alert alert-info"
+             style="margin-top:15px;">
+
+            <i class="fa-solid fa-database"></i>
+
+            <div>
+
+                Classification results are available
+                for the current X-ray. The backend can
+                reuse these probabilities for conformal
+                prediction.
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+
+        {% if analysis_completed and models %}
+
+        <div class="completed-message">
+
+            <i class="fa-solid fa-circle-check"></i>
+
+            <strong>Conformal Analysis Completed</strong>
+
+            <p>
+
+                Saved prediction sets for the current
+                X-ray are displayed below.
+
+            </p>
+
+        </div>
+
+        <a href="#results"
+           class="btn btn-primary analyze-button">
+
+            <i class="fa-solid fa-chart-line"></i>
+
+            View Conformal Results
+
+        </a>
+
+
+        {% else %}
+
+
+        <form action="{% url 'conformal_post' %}"
+              method="post"
+              class="ai-form"
+              id="conformalForm"
+              data-loading-message="Generating calibrated prediction sets using MAPIE, TorchCP and Randomized APS. Please wait while the selected X-ray is analyzed.">
+
+            {% csrf_token %}
+
+            <button type="submit"
+                    class="btn btn-primary analyze-button">
+
+                <i class="fa-solid fa-shield-halved"></i>
+
+                Generate Conformal Prediction Sets
+
+            </button>
+
+        </form>
+
+        {% endif %}
+
+
+        <div class="alert alert-info"
+             style="margin-top:20px;margin-bottom:0;">
+
+            <i class="fa-solid fa-circle-info"></i>
+
+            <div>
+
+                The conformal thresholds are calculated
+                using the existing 713 calibration samples.
+
+                No model retraining is required.
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+{% else %}
+
+
+<!-- NO SHARED IMAGE -->
+
+<div class="no-image-card">
+
+    <div class="no-image-icon">
+
+        <i class="fa-solid fa-x-ray"></i>
+
+    </div>
+
+    <h2>No X-ray Selected</h2>
+
+    <p>
+
+        Please upload a chest X-ray from the main
+        dashboard before generating conformal
+        prediction sets.
+
+        The selected image will automatically become
+        available across all medical AI modules.
+
+    </p>
+
+    <a href="{% url 'home' %}#upload-section"
+       class="btn btn-primary">
+
+        <i class="fa-solid fa-cloud-arrow-up"></i>
+
+        Go to Dashboard and Upload X-ray
+
+    </a>
+
+</div>
+
+
+{% endif %}
+
+
+<!-- COVERAGE LEVELS -->
+
+<div class="coverage-grid">
+
+    <div class="coverage-card">
+
+        <h4>STANDARD TARGET COVERAGE</h4>
+
+        <h2>90%</h2>
+
+        <p>
+
+            Significance level: 0.10.
+
+            Constructs prediction sets using the
+            corresponding calibrated threshold.
+
+        </p>
+
+        <i class="fa-solid fa-shield"></i>
+
+    </div>
+
+
+    <div class="coverage-card second">
+
+        <h4>HIGHER TARGET COVERAGE</h4>
+
+        <h2>95%</h2>
+
+        <p>
+
+            Significance level: 0.05.
+
+            A higher coverage target generally
+            produces larger or equal prediction sets.
+
+        </p>
+
+        <i class="fa-solid fa-shield-halved"></i>
+
+    </div>
+
+</div>
+
+
+<!-- ANALYSIS RESULTS -->
+
+{% if has_image and analysis_completed and models %}
+
+
+<div class="section-heading" id="results">
+
+    <h2>Conformal Prediction Results</h2>
+
+    <p>
+
+        Uncertainty analysis for {{ image_name }}
+
+    </p>
+
+</div>
+
+
+<!-- RESULT STATISTICS -->
+
+<div class="grid-4">
+
+
+    <div class="result-stat"
+         style="--accent:#2563eb;--soft:#dbeafe;">
+
+        <div class="result-stat-icon">
+
+            <i class="fa-solid fa-layer-group"></i>
+
+        </div>
+
+        <p>Total Prediction Sets</p>
+
+        <h2 id="totalSets">—</h2>
+
+        <small>
+
+            Four models × three methods × two targets
+
+        </small>
+
+    </div>
+
+
+    <div class="result-stat"
+         style="--accent:#0d9488;--soft:#ccfbf1;">
+
+        <div class="result-stat-icon">
+
+            <i class="fa-solid fa-circle-check"></i>
+
+        </div>
+
+        <p>Single-Class Sets</p>
+
+        <h2 id="singleSets">—</h2>
+
+        <small>
+
+            Prediction sets containing one class
+
+        </small>
+
+    </div>
+
+
+    <div class="result-stat"
+         style="--accent:#d97706;--soft:#fef3c7;">
+
+        <div class="result-stat-icon">
+
+            <i class="fa-solid fa-circle-question"></i>
+
+        </div>
+
+        <p>Two-Class Sets</p>
+
+        <h2 id="doubleSets">—</h2>
+
+        <small>
+
+            Both Normal and Pneumonia included
+
+        </small>
+
+    </div>
+
+
+    <div class="result-stat"
+         style="--accent:#dc2626;--soft:#fee2e2;">
+
+        <div class="result-stat-icon">
+
+            <i class="fa-solid fa-circle-exclamation"></i>
+
+        </div>
+
+        <p>Empty Prediction Sets</p>
+
+        <h2 id="emptySets">—</h2>
+
+        <small>
+
+            Neither class satisfies the threshold
+
+        </small>
+
+    </div>
+
+</div>
+
+
+<!-- MODEL-WISE CONFORMAL RESULTS -->
+
+<div class="section-heading">
+
+    <h2>Model-wise Uncertainty Analysis</h2>
+
+    <p>
+
+        Compare the prediction sets produced by each
+        conformal method for both target coverage levels.
+
+    </p>
+
+</div>
+
+
+{% for model in models %}
+
+<div class="conformal-model-card">
+
+
+    <!-- MODEL HEADER -->
+
+    <div class="model-header">
+
+        <div>
+
+            <h3>
+
+                <i class="fa-solid fa-brain"></i>
+
+                {{ model.model }}
+
+            </h3>
+
+            <p>
+
+                Predicted Class:
+
+                <strong>{{ model.predicted_class }}</strong>
+
+            </p>
+
+            <p>
+
+                Calibration Samples:
+
+                {{ model.calibration_samples }}
+
+            </p>
+
+        </div>
+
+
+        <div class="model-confidence">
+
+            <strong>
+
+                {{ model.confidence|floatformat:2 }}%
+
+            </strong>
+
+            <small>Classification Confidence</small>
+
+        </div>
+
+    </div>
+
+
+    <div class="model-body">
+
+
+        {% for result in model.results %}
+
+
+        <div class="target-section">
+
+            <div class="target-heading">
+
+                <h4>
+
+                    <i class="fa-solid fa-bullseye"></i>
+
+                    {{ result.target_coverage|floatformat:0 }}%
+
+                    Target Coverage
+
+                </h4>
+
+
+                {% if result.framework_agreement %}
+
+                <span class="agreement-status yes">
+
+                    <i class="fa-solid fa-check"></i>
+
+                    MAPIE and TorchCP Agree
+
+                </span>
+
+                {% else %}
+
+                <span class="agreement-status no">
+
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+
+                    Framework Disagreement
+
+                </span>
+
+                {% endif %}
+
+            </div>
+
+
+            <div class="prediction-set-grid">
+
+
+                <!-- MAPIE -->
+
+                <div class="prediction-set-card">
+
+                    <h4 style="color:#7c3aed;">
+
+                        <i class="fa-solid fa-shield"></i>
+
+                        MAPIE
+
+                    </h4>
+
+                    <p>Least Ambiguous Classifier</p>
+
+
+                    <div class="set-display
+                        {% if result.mapie.set_size == 0 %}
+                            set-empty
+                        {% elif result.mapie.set_size == 1 %}
+                            set-single
+                        {% else %}
+                            set-double
+                        {% endif %}">
+
+                        {% if result.mapie.set_size == 0 %}
+
+                            ∅ — EMPTY
+
+                        {% else %}
+
+                            { {{ result.mapie.display_set }} }
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <div class="set-size-row">
+
+                        <span>Prediction Set Size</span>
+
+                        <strong>
+
+                            {{ result.mapie.set_size }}
+
+                        </strong>
+
+                    </div>
+
+
+                    <div class="set-size-row">
+
+                        <span>Target Coverage</span>
+
+                        <strong>
+
+                            {{ result.target_coverage|floatformat:0 }}%
+
+                        </strong>
+
+                    </div>
+
+
+                    <div class="set-interpretation">
+
+                        {{ result.mapie.uncertainty }}
+
+                    </div>
+
+                </div>
+
+
+                <!-- TORCHCP -->
+
+                <div class="prediction-set-card">
+
+                    <h4 style="color:#ea580c;">
+
+                        <i class="fa-solid fa-fire"></i>
+
+                        TorchCP
+
+                    </h4>
+
+                    <p>Threshold-Based Conformal Prediction</p>
+
+
+                    <div class="set-display
+                        {% if result.torchcp.set_size == 0 %}
+                            set-empty
+                        {% elif result.torchcp.set_size == 1 %}
+                            set-single
+                        {% else %}
+                            set-double
+                        {% endif %}">
+
+                        {% if result.torchcp.set_size == 0 %}
+
+                            ∅ — EMPTY
+
+                        {% else %}
+
+                            { {{ result.torchcp.display_set }} }
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <div class="set-size-row">
+
+                        <span>Prediction Set Size</span>
+
+                        <strong>
+
+                            {{ result.torchcp.set_size }}
+
+                        </strong>
+
+                    </div>
+
+
+                    <div class="set-size-row">
+
+                        <span>Target Coverage</span>
+
+                        <strong>
+
+                            {{ result.target_coverage|floatformat:0 }}%
+
+                        </strong>
+
+                    </div>
+
+
+                    <div class="set-size-row">
+
+                        <span>Threshold</span>
+
+                        <strong>
+
+                            {{ result.torchcp.threshold|floatformat:4 }}
+
+                        </strong>
+
+                    </div>
+
+
+                    <div class="set-interpretation">
+
+                        {{ result.torchcp.uncertainty }}
+
+                    </div>
+
+                </div>
+
+
+                <!-- RANDOMIZED APS -->
+
+                <div class="prediction-set-card">
+
+                    <h4 style="color:#0d9488;">
+
+                        <i class="fa-solid fa-chart-pie"></i>
+
+                        Randomized APS
+
+                    </h4>
+
+                    <p>Adaptive Prediction Sets</p>
+
+
+                    <div class="set-display
+                        {% if result.randomized_aps.set_size == 0 %}
+                            set-empty
+                        {% elif result.randomized_aps.set_size == 1 %}
+                            set-single
+                        {% else %}
+                            set-double
+                        {% endif %}">
+
+                        {% if result.randomized_aps.set_size == 0 %}
+
+                            ∅ — EMPTY
+
+                        {% else %}
+
+                            { {{ result.randomized_aps.display_set }} }
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <div class="set-size-row">
+
+                        <span>Prediction Set Size</span>
+
+                        <strong>
+
+                            {{ result.randomized_aps.set_size }}
+
+                        </strong>
+
+                    </div>
+
+
+                    <div class="set-size-row">
+
+                        <span>Target Coverage</span>
+
+                        <strong>
+
+                            {{ result.target_coverage|floatformat:0 }}%
+
+                        </strong>
+
+                    </div>
+
+
+                    <div class="set-size-row">
+
+                        <span>Threshold</span>
+
+                        <strong>
+
+                            {{ result.randomized_aps.threshold|floatformat:4 }}
+
+                        </strong>
+
+                    </div>
+
+
+                    <div class="set-interpretation">
+
+                        {{ result.randomized_aps.uncertainty }}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endfor %}
+
+
+<!-- COMPARISON TABLE -->
+
+<div class="section-heading">
+
+    <h2>Conformal Framework Comparison</h2>
+
+    <p>
+
+        Detailed comparison of all models,
+        prediction methods and target coverage levels.
+
+    </p>
+
+</div>
+
+
+<div class="card">
+
+    <div class="card-title">
+
+        <i class="fa-solid fa-table"></i>
+
+        Prediction Set Comparison Table
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Model</th>
+
+                    <th>Target Coverage</th>
+
+                    <th>MAPIE</th>
+
+                    <th>TorchCP</th>
+
+                    <th>Randomized APS</th>
+
+                    <th>Framework Agreement</th>
+
+                </tr>
+
+            </thead>
+
+
+            <tbody>
+
+                {% for model in models %}
+
+                    {% for result in model.results %}
+
+                    <tr>
+
+                        <td>
+
+                            <strong>{{ model.model }}</strong>
+
+                        </td>
+
+                        <td>
+
+                            {{ result.target_coverage|floatformat:0 }}%
+
+                        </td>
+
+                        <td>
+
+                            {{ result.mapie.display_set }}
+
+                        </td>
+
+                        <td>
+
+                            {{ result.torchcp.display_set }}
+
+                        </td>
+
+                        <td>
+
+                            {{ result.randomized_aps.display_set }}
+
+                        </td>
+
+                        <td>
+
+                            {% if result.framework_agreement %}
+
+                                <span style="color:#0d9488;font-weight:600;">
+
+                                    <i class="fa-solid fa-check-circle"></i>
+
+                                    Matching
+
+                                </span>
+
+                            {% else %}
+
+                                <span style="color:#d97706;font-weight:600;">
+
+                                    Different
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<!-- GRAPHICAL ANALYSIS -->
+
+<div class="section-heading">
+
+    <h2>Graphical Uncertainty Analysis</h2>
+
+    <p>
+
+        Interactive visualizations of prediction set
+        sizes, method comparisons and framework agreement.
+
+    </p>
+
+</div>
+
+
+<!-- CHARTS 1 AND 2 -->
+
+<div class="grid-2">
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-chart-pie"></i>
+
+            Prediction Set Distribution
+
+        </div>
+
+        <div class="chart-container">
+
+            <canvas id="distributionChart"></canvas>
+
+        </div>
+
+    </div>
+
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-chart-pie"></i>
+
+            MAPIE and TorchCP Agreement
+
+        </div>
+
+        <div class="chart-container">
+
+            <canvas id="agreementChart"></canvas>
+
+        </div>
+
+        <p style="text-align:center;color:#64748b;font-size:12px;margin-top:15px;">
+
+            Framework agreement:
+
+            <strong id="agreementPercentage">—</strong>
+
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- CHART 3 -->
+
+<div class="card">
+
+    <div class="card-title">
+
+        <i class="fa-solid fa-chart-column"></i>
+
+        Prediction Set Size Comparison
+
+    </div>
+
+    <div class="chart-container"
+         style="height:360px;">
+
+        <canvas id="setSizeChart"></canvas>
+
+    </div>
+
+</div>
+
+
+<!-- CHARTS 4 AND 5 -->
+
+<div class="grid-2">
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-chart-line"></i>
+
+            90% Target Coverage — Set Sizes
+
+        </div>
+
+        <div class="chart-container">
+
+            <canvas id="coverage90Chart"></canvas>
+
+        </div>
+
+    </div>
+
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-chart-line"></i>
+
+            95% Target Coverage — Set Sizes
+
+        </div>
+
+        <div class="chart-container">
+
+            <canvas id="coverage95Chart"></canvas>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- CHARTS 6 AND 7 -->
+
+<div class="grid-2">
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-chart-column"></i>
+
+            Average Prediction Set Size
+
+        </div>
+
+        <div class="chart-container">
+
+            <canvas id="averageSizeChart"></canvas>
+
+        </div>
+
+    </div>
+
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-chart-line"></i>
+
+            Classification Confidence Comparison
+
+        </div>
+
+        <div class="chart-container">
+
+            <canvas id="confidenceChart"></canvas>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- FRAMEWORK INTERPRETATION -->
+
+<div class="alert alert-info">
+
+    <i class="fa-solid fa-circle-info"></i>
+
+    <div>
+
+        <strong>Framework Interpretation</strong>
+
+        <p>
+
+            MAPIE LAC and TorchCP THR use equivalent
+            probability-based nonconformity scores in
+            this implementation.
+
+            Matching prediction sets demonstrate agreement
+            between these implementations, not independent
+            confirmation of a medical diagnosis.
+
+            Randomized APS uses a different scoring
+            procedure and may produce different sets.
+
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- DATA FOR JAVASCRIPT -->
+
+{{ models|json_script:"conformalModelData" }}
+
+
+{% endif %}
+
+
+<!-- RELATED MODULES -->
+
+{% if has_image %}
+
+<div class="card">
+
+    <div class="card-title">
+
+        <i class="fa-solid fa-flask"></i>
+
+        Continue Reliability Analysis
+
+    </div>
+
+    <p style="color:#64748b;font-size:13px;line-height:1.8;margin-bottom:20px;">
+
+        Continue analyzing the same selected X-ray
+        using classification, reference report retrieval
+        and corruption robustness.
+
+        No additional image upload is required.
+
+    </p>
+
+    <div style="display:flex;flex-wrap:wrap;gap:12px;">
+
+        <a href="{% url 'classification' %}"
+           class="btn btn-secondary">
+
+            <i class="fa-solid fa-x-ray"></i>
+
+            Classification
+
+        </a>
+
+
+        <a href="{% url 'retrieve_reports' %}"
+           class="btn btn-secondary">
+
+            <i class="fa-solid fa-file-medical"></i>
+
+            Report Retrieval
+
+        </a>
+
+
+        <a href="{% url 'robustness' %}"
+           class="btn btn-primary">
+
+            <i class="fa-solid fa-layer-group"></i>
+
+            Corruption Robustness
+
+        </a>
+
+
+        <a href="{% url 'performance' %}"
+           class="btn btn-secondary">
+
+            <i class="fa-solid fa-chart-line"></i>
+
+            Research Performance
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+
+<!-- PREDICTION SET EXPLANATION -->
+
+<div class="section-heading">
+
+    <h2>Understanding Prediction Sets</h2>
+
+    <p>
+
+        Conformal prediction provides sets of possible
+        classes rather than relying only on a single
+        predicted label.
+
+    </p>
+
+</div>
+
+
+<div class="meaning-grid">
+
+    <div class="meaning-card"
+         style="--accent:#0d9488;--soft:#ccfbf1;">
+
+        <i class="fa-solid fa-circle-check"></i>
+
+        <h3>Single-Class Prediction Set</h3>
+
+        <div class="meaning-example">
+
+            { NORMAL }
+
+        </div>
+
+        <p>
+
+            Only one class satisfies the calibrated
+            threshold. The prediction set is informative,
+            but the included class is not guaranteed
+            to be correct.
+
+        </p>
+
+    </div>
+
+
+    <div class="meaning-card"
+         style="--accent:#d97706;--soft:#fef3c7;">
+
+        <i class="fa-solid fa-circle-question"></i>
+
+        <h3>Two-Class Prediction Set</h3>
+
+        <div class="meaning-example">
+
+            { NORMAL, PNEUMONIA }
+
+        </div>
+
+        <p>
+
+            Both classes satisfy the threshold.
+            The conformal method does not narrow
+            the prediction to a single class.
+
+        </p>
+
+    </div>
+
+
+    <div class="meaning-card"
+         style="--accent:#dc2626;--soft:#fee2e2;">
+
+        <i class="fa-solid fa-circle-exclamation"></i>
+
+        <h3>Empty Prediction Set</h3>
+
+        <div class="meaning-example">
+
+            ∅
+
+        </div>
+
+        <p>
+
+            Neither class satisfies the calibrated
+            threshold. This does not mean that
+            the patient has no disease.
+
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- CONFORMAL WORKFLOW -->
+
+<div class="section-heading">
+
+    <h2>How Conformal Prediction Works</h2>
+
+    <p>
+
+        Calibration-based uncertainty estimation workflow.
+
+    </p>
+
+</div>
+
+
+<div class="card">
+
+    <div class="workflow-grid">
+
+        <div class="workflow-step">
+
+            <div class="step-number">1</div>
+
+            <i class="fa-solid fa-brain"></i>
+
+            <h4>Model Prediction</h4>
+
+            <p>
+
+                Obtain Normal and Pneumonia probabilities
+                for the shared X-ray, reusing saved
+                classification results when available.
+
+            </p>
+
+        </div>
+
+
+        <div class="workflow-step">
+
+            <div class="step-number">2</div>
+
+            <i class="fa-solid fa-database"></i>
+
+            <h4>Calibration Data</h4>
+
+            <p>
+
+                Use 713 separate calibration samples
+                and their corresponding true labels.
+
+            </p>
+
+        </div>
+
+
+        <div class="workflow-step">
+
+            <div class="step-number">3</div>
+
+            <i class="fa-solid fa-sliders"></i>
+
+            <h4>Threshold Calculation</h4>
+
+            <p>
+
+                Calculate conformal thresholds for
+                90% and 95% target coverage.
+
+            </p>
+
+        </div>
+
+
+        <div class="workflow-step">
+
+            <div class="step-number">4</div>
+
+            <i class="fa-solid fa-shield-halved"></i>
+
+            <h4>Prediction Set</h4>
+
+            <p>
+
+                Include classes whose nonconformity
+                scores satisfy the calibrated threshold.
+
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- RESEARCH LIMITATION -->
+
+<div class="alert alert-warning">
+
+    <i class="fa-solid fa-triangle-exclamation"></i>
+
+    <div>
+
+        <strong>Important Research Limitation</strong>
+
+        <p>
+
+            Target coverage is not the probability
+            that an individual prediction is correct.
+
+            Standard conformal coverage guarantees
+            depend on exchangeability assumptions.
+
+            Distribution shifts and image corruptions
+            can reduce empirical coverage below
+            the specified target.
+
+            This system is an academic research
+            prototype and is not clinically validated.
+
+        </p>
+
+    </div>
+
+</div>
+
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+
+(function () {
+
+    // ==========================================
+    // READ CONFORMAL RESULT DATA
+    // ==========================================
+
+    const conformalModels = getChartData(
+        "conformalModelData"
+    );
+
+
+    // STOP IF ANALYSIS HAS NOT BEEN COMPLETED
+
+    if (!Array.isArray(conformalModels) ||
+        conformalModels.length === 0) {
+
+        return;
+
+    }
+
+
+    // ==========================================
+    // CHART COLORS
+    // ==========================================
+
+    const methodColors = [
+
+        "#7c3aed",
+
+        "#ea580c",
+
+        "#0d9488"
+
+    ];
+
+
+    // ==========================================
+    // SAFE CHART CREATION
+    // ==========================================
+
+    function createChart(id, configuration) {
+
+        const canvas = document.getElementById(id);
+
+        if (canvas && typeof Chart !== "undefined") {
+
+            new Chart(canvas, configuration);
+
+        }
+
+    }
+
+
+    function setText(id, value) {
+
+        const element = document.getElementById(id);
+
+        if (element) {
+
+            element.textContent = value;
+
+        }
+
+    }
+
+
+    // ==========================================
+    // CHART OPTIONS FOR PREDICTION SET SIZES
+    // ==========================================
+
+    function setSizeOptions(integerTicks = true) {
+
+        return {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            plugins: {
+
+                legend: {
+
+                    position: "bottom"
+
+                }
+
+            },
+
+            scales: {
+
+                y: {
+
+                    beginAtZero: true,
+
+                    max: 2,
+
+                    ticks: {
+
+                        stepSize: integerTicks ? 1 : 0.5
+
+                    },
+
+                    title: {
+
+                        display: true,
+
+                        text: "Prediction Set Size"
+
+                    }
+
+                },
+
+                x: {
+
+                    grid: {
+
+                        display: false
+
+                    }
+
+                }
+
+            }
+
+        };
+
+    }
+
+
+    // ==========================================
+    // PREPARE CONFORMAL DATA
+    // ==========================================
+
+    let emptySets = 0;
+
+    let singleSets = 0;
+
+    let doubleSets = 0;
+
+    let totalSets = 0;
+
+    let matchingFrameworks = 0;
+
+    let differentFrameworks = 0;
+
+
+    const labels = [];
+
+    const mapieSizes = [];
+
+    const torchcpSizes = [];
+
+    const apsSizes = [];
+
+
+    const modelNames = conformalModels.map(
+
+        model => model.model
+
+    );
+
+
+    const confidenceValues = conformalModels.map(
+
+        model => Number(model.confidence)
+
+    );
+
+
+    const coverage90 = {
+
+        labels: [],
+
+        mapie: [],
+
+        torchcp: [],
+
+        aps: []
+
+    };
+
+
+    const coverage95 = {
+
+        labels: [],
+
+        mapie: [],
+
+        torchcp: [],
+
+        aps: []
+
+    };
+
+
+    // ==========================================
+    // COUNT ALL PREDICTION SETS
+    // ==========================================
+
+    conformalModels.forEach(function (model) {
+
+        model.results.forEach(function (result) {
+
+            const mapie = Number(result.mapie.set_size);
+
+            const torchcp = Number(result.torchcp.set_size);
+
+            const aps = Number(result.randomized_aps.set_size);
+
+
+            labels.push(
+
+                model.model + " " +
+
+                result.target_coverage + "%"
+
+            );
+
+
+            mapieSizes.push(mapie);
+
+            torchcpSizes.push(torchcp);
+
+            apsSizes.push(aps);
+
+
+            [mapie, torchcp, aps].forEach(function (size) {
+
+                totalSets++;
+
+                if (size === 0) {
+
+                    emptySets++;
+
+                } else if (size === 1) {
+
+                    singleSets++;
+
+                } else if (size === 2) {
+
+                    doubleSets++;
+
+                }
+
+            });
+
+
+            if (result.framework_agreement) {
+
+                matchingFrameworks++;
+
+            } else {
+
+                differentFrameworks++;
+
+            }
+
+
+            if (Number(result.target_coverage) === 90) {
+
+                coverage90.labels.push(model.model);
+
+                coverage90.mapie.push(mapie);
+
+                coverage90.torchcp.push(torchcp);
+
+                coverage90.aps.push(aps);
+
+            }
+
+
+            if (Number(result.target_coverage) === 95) {
+
+                coverage95.labels.push(model.model);
+
+                coverage95.mapie.push(mapie);
+
+                coverage95.torchcp.push(torchcp);
+
+                coverage95.aps.push(aps);
+
+            }
+
+        });
+
+    });
+
+
+    // ==========================================
+    // UPDATE STATISTIC CARDS
+    // ==========================================
+
+    setText("totalSets", totalSets);
+
+    setText("singleSets", singleSets);
+
+    setText("doubleSets", doubleSets);
+
+    setText("emptySets", emptySets);
+
+
+    const totalComparisons =
+
+        matchingFrameworks + differentFrameworks;
+
+
+    const agreementPercentage = totalComparisons > 0
+
+        ? (matchingFrameworks / totalComparisons) * 100
+
+        : 0;
+
+
+    setText(
+
+        "agreementPercentage",
+
+        agreementPercentage.toFixed(2) + "%"
+
+    );
+
+
+    // ==========================================
+    // CHART 1: PREDICTION SET DISTRIBUTION
+    // ==========================================
+
+    createChart("distributionChart", {
+
+        type: "doughnut",
+
+        data: {
+
+            labels: [
+
+                "Single-Class Sets",
+
+                "Two-Class Sets",
+
+                "Empty Sets"
+
+            ],
+
+            datasets: [
+
+                {
+
+                    data: [
+
+                        singleSets,
+
+                        doubleSets,
+
+                        emptySets
+
+                    ],
+
+                    backgroundColor: [
+
+                        "#0d9488",
+
+                        "#f59e0b",
+
+                        "#dc2626"
+
+                    ],
+
+                    borderColor: "#ffffff",
+
+                    borderWidth: 4,
+
+                    hoverOffset: 12
+
+                }
+
+            ]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            cutout: "65%",
+
+            plugins: {
+
+                legend: {
+
+                    position: "bottom"
+
+                },
+
+                tooltip: {
+
+                    callbacks: {
+
+                        label: function (context) {
+
+                            const value = Number(context.raw);
+
+                            const percent = totalSets > 0
+
+                                ? (value / totalSets) * 100
+
+                                : 0;
+
+                            return context.label +
+
+                                ": " + value +
+
+                                " (" + percent.toFixed(2) + "%)";
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    });
+
+
+    // ==========================================
+    // CHART 2: FRAMEWORK AGREEMENT
+    // ==========================================
+
+    createChart("agreementChart", {
+
+        type: "doughnut",
+
+        data: {
+
+            labels: [
+
+                "Matching Prediction Sets",
+
+                "Different Prediction Sets"
+
+            ],
+
+            datasets: [
+
+                {
+
+                    data: [
+
+                        matchingFrameworks,
+
+                        differentFrameworks
+
+                    ],
+
+                    backgroundColor: [
+
+                        "#0d9488",
+
+                        "#f59e0b"
+
+                    ],
+
+                    borderColor: "#ffffff",
+
+                    borderWidth: 4,
+
+                    hoverOffset: 12
+
+                }
+
+            ]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            cutout: "65%",
+
+            plugins: {
+
+                legend: {
+
+                    position: "bottom"
+
+                }
+
+            }
+
+        }
+
+    });
+
+
+    // ==========================================
+    // CHART 3: PREDICTION SET SIZE COMPARISON
+    // ==========================================
+
+    createChart("setSizeChart", {
+
+        type: "bar",
+
+        data: {
+
+            labels: labels,
+
+            datasets: [
+
+                {
+
+                    label: "MAPIE",
+
+                    data: mapieSizes,
+
+                    backgroundColor: methodColors[0],
+
+                    borderRadius: 6
+
+                },
+
+                {
+
+                    label: "TorchCP",
+
+                    data: torchcpSizes,
+
+                    backgroundColor: methodColors[1],
+
+                    borderRadius: 6
+
+                },
+
+                {
+
+                    label: "Randomized APS",
+
+                    data: apsSizes,
+
+                    backgroundColor: methodColors[2],
+
+                    borderRadius: 6
+
+                }
+
+            ]
+
+        },
+
+        options: setSizeOptions()
+
+    });
+
+
+    // ==========================================
+    // COVERAGE COMPARISON CHART FUNCTION
+    // ==========================================
+
+    function createCoverageChart(id, coverageData) {
+
+        createChart(id, {
+
+            type: "line",
+
+            data: {
+
+                labels: coverageData.labels,
+
+                datasets: [
+
+                    {
+
+                        label: "MAPIE",
+
+                        data: coverageData.mapie,
+
+                        borderColor: methodColors[0],
+
+                        backgroundColor: methodColors[0],
+
+                        borderWidth: 3,
+
+                        pointRadius: 5,
+
+                        tension: 0
+
+                    },
+
+                    {
+
+                        label: "TorchCP",
+
+                        data: coverageData.torchcp,
+
+                        borderColor: methodColors[1],
+
+                        backgroundColor: methodColors[1],
+
+                        borderWidth: 3,
+
+                        pointRadius: 5,
+
+                        borderDash: [6, 4],
+
+                        tension: 0
+
+                    },
+
+                    {
+
+                        label: "Randomized APS",
+
+                        data: coverageData.aps,
+
+                        borderColor: methodColors[2],
+
+                        backgroundColor: methodColors[2],
+
+                        borderWidth: 3,
+
+                        pointRadius: 5,
+
+                        tension: 0
+
+                    }
+
+                ]
+
+            },
+
+            options: setSizeOptions()
+
+        });
+
+    }
+
+
+    // ==========================================
+    // CHART 4: 90% TARGET COVERAGE
+    // ==========================================
+
+    createCoverageChart(
+
+        "coverage90Chart",
+
+        coverage90
+
+    );
+
+
+    // ==========================================
+    // CHART 5: 95% TARGET COVERAGE
+    // ==========================================
+
+    createCoverageChart(
+
+        "coverage95Chart",
+
+        coverage95
+
+    );
+
+
+    // ==========================================
+    // CALCULATE AVERAGE PREDICTION SET SIZE
+    // ==========================================
+
+    function average(values) {
+
+        if (values.length === 0) {
+
+            return 0;
+
+        }
+
+        return values.reduce(
+
+            (sum, value) => sum + value,
+
+            0
+
+        ) / values.length;
+
+    }
+
+
+    // ==========================================
+    // CHART 6: AVERAGE PREDICTION SET SIZE
+    // ==========================================
+
+    createChart("averageSizeChart", {
+
+        type: "bar",
+
+        data: {
+
+            labels: [
+
+                "MAPIE",
+
+                "TorchCP",
+
+                "Randomized APS"
+
+            ],
+
+            datasets: [
+
+                {
+
+                    label: "90% Target",
+
+                    data: [
+
+                        average(coverage90.mapie),
+
+                        average(coverage90.torchcp),
+
+                        average(coverage90.aps)
+
+                    ],
+
+                    backgroundColor: "#7c3aed",
+
+                    borderRadius: 7
+
+                },
+
+                {
+
+                    label: "95% Target",
+
+                    data: [
+
+                        average(coverage95.mapie),
+
+                        average(coverage95.torchcp),
+
+                        average(coverage95.aps)
+
+                    ],
+
+                    backgroundColor: "#0d9488",
+
+                    borderRadius: 7
+
+                }
+
+            ]
+
+        },
+
+        options: setSizeOptions(false)
+
+    });
+
+
+    // ==========================================
+    // CHART 7: CLASSIFICATION CONFIDENCE
+    // ==========================================
+
+    createChart("confidenceChart", {
+
+        type: "line",
+
+        data: {
+
+            labels: modelNames,
+
+            datasets: [
+
+                {
+
+                    label: "Classification Confidence",
+
+                    data: confidenceValues,
+
+                    borderColor: "#2563eb",
+
+                    backgroundColor: "#2563eb15",
+
+                    pointBackgroundColor: "#2563eb",
+
+                    borderWidth: 3,
+
+                    pointRadius: 6,
+
+                    pointHoverRadius: 9,
+
+                    tension: 0,
+
+                    fill: true
+
+                }
+
+            ]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            plugins: {
+
+                legend: {
+
+                    position: "bottom"
+
+                },
+
+                tooltip: {
+
+                    callbacks: {
+
+                        label: function (context) {
+
+                            return "Confidence: " +
+
+                                Number(context.raw).toFixed(2) +
+
+                                "%";
+
+                        }
+
+                    }
+
+                }
+
+            },
+
+            scales: {
+
+                y: {
+
+                    beginAtZero: true,
+
+                    max: 100,
+
+                    ticks: {
+
+                        callback: function (value) {
+
+                            return value + "%";
+
+                        }
+
+                    }
+
+                },
+
+                x: {
+
+                    grid: {
+
+                        display: false
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    });
+
+})();
+
+</script>
+
+{% endblock %}

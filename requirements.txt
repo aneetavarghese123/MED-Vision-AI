@@ -1,0 +1,13 @@
+Django==5.2.18
+numpy
+pandas
+Pillow
+opencv-python
+scikit-learn
+scipy
+matplotlib
+tqdm
+lxml
+open_clip_torch
+transformers
+safetensors

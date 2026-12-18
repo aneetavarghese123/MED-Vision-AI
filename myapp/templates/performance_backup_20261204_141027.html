@@ -1,0 +1,5255 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Research Performance | MedVision AI{% endblock %}
+
+{% block page_title %}Research Performance{% endblock %}
+
+{% block extra_css %}
+
+<style>
+
+    /* HERO SECTION */
+
+    .performance-hero {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(
+            120deg,
+            #071a2e,
+            #164e63,
+            #0f766e
+        );
+        color: white;
+        padding: 40px;
+        border-radius: 23px;
+        min-height: 270px;
+        display: flex;
+        align-items: center;
+        margin-bottom: 28px;
+    }
+
+    .performance-hero::before {
+        content: "";
+        position: absolute;
+        width: 350px;
+        height: 350px;
+        border: 1px solid #ffffff25;
+        border-radius: 50%;
+        right: -60px;
+        top: -100px;
+    }
+
+    .performance-hero::after {
+        content: "";
+        position: absolute;
+        width: 260px;
+        height: 260px;
+        border: 1px solid #ffffff15;
+        border-radius: 50%;
+        right: 30px;
+        bottom: -150px;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+        max-width: 75%;
+    }
+
+    .hero-tag {
+        display: inline-block;
+        padding: 9px 16px;
+        background: #ffffff15;
+        border: 1px solid #ffffff30;
+        border-radius: 30px;
+        color: #99f6e4;
+        font-size: 11px;
+        letter-spacing: 1.5px;
+    }
+
+    .performance-hero h1 {
+        font-size: clamp(28px, 4vw, 43px);
+        font-weight: 800;
+        letter-spacing: -1px;
+        margin: 18px 0;
+    }
+
+    .performance-hero p {
+        color: #cbd5e1;
+        font-size: 14px;
+        line-height: 1.9;
+        max-width: 700px;
+    }
+
+    .hero-icon {
+        position: absolute;
+        right: 45px;
+        font-size: 145px;
+        color: #99f6e4;
+        opacity: 0.55;
+        animation: floatGraph 4s ease-in-out infinite;
+    }
+
+    @keyframes floatGraph {
+
+        0%, 100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-12px);
+        }
+
+    }
+
+
+    /* SUMMARY CARDS */
+
+    .performance-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 20px;
+        margin-bottom: 28px;
+    }
+
+    .performance-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-top: 4px solid var(--accent);
+        border-radius: 18px;
+        padding: 23px;
+        transition: 0.3s;
+        min-width: 0;
+    }
+
+    .performance-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 25px #0f172a12;
+    }
+
+    .metric-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 15px;
+        background: var(--soft);
+        color: var(--accent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        margin-bottom: 18px;
+    }
+
+    .performance-card h2 {
+        font-size: 32px;
+        font-weight: 800;
+        color: var(--accent);
+        margin-bottom: 10px;
+    }
+
+    .performance-card h4 {
+        font-size: 14px;
+        margin-bottom: 10px;
+    }
+
+    .performance-card p {
+        font-size: 12px;
+        color: #64748b;
+        line-height: 1.8;
+    }
+
+
+    /* SECTION NAVIGATION */
+
+    .section-navigation {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 18px;
+        margin-bottom: 30px;
+    }
+
+    .section-navigation a {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+        padding: 11px 15px;
+        border-radius: 9px;
+        background: #f1f5f9;
+        color: #334155;
+        font-size: 12px;
+        font-weight: 600;
+        transition: 0.3s;
+    }
+
+    .section-navigation a:hover {
+        background: #0d9488;
+        color: white;
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+    section[id] {
+        scroll-margin-top: 100px;
+    }
+
+
+    /* SECTION HEADINGS */
+
+    .section-heading {
+        margin: 35px 0 23px;
+    }
+
+    .section-heading h2 {
+        color: #172b42;
+        font-size: 25px;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+    }
+
+    .section-heading p {
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.8;
+        margin-top: 9px;
+    }
+
+
+    /* MODEL CARDS */
+
+    .model-performance-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 20px;
+        margin-bottom: 25px;
+    }
+
+    .model-performance-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 23px;
+        position: relative;
+        overflow: hidden;
+        min-width: 0;
+        transition: 0.3s;
+    }
+
+    .model-performance-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 25px #0f172a12;
+    }
+
+    .model-performance-card h3 {
+        font-size: 16px;
+        margin-bottom: 9px;
+    }
+
+    .model-description {
+        color: #64748b;
+        font-size: 11px;
+        line-height: 1.7;
+        min-height: 40px;
+    }
+
+    .model-symbol {
+        width: 48px;
+        height: 48px;
+        background: #eff6ff;
+        color: #2563eb;
+        border-radius: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        margin-bottom: 17px;
+    }
+
+    .best-model-label {
+        display: inline-block;
+        background: #ccfbf1;
+        color: #0f766e;
+        font-size: 10px;
+        font-weight: 700;
+        padding: 7px 10px;
+        border-radius: 20px;
+        margin: 10px 0;
+    }
+
+    .accuracy-ring {
+        --accuracy: 0;
+        --ring-color: #0d9488;
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        background: conic-gradient(
+            var(--ring-color) calc(var(--accuracy) * 1%),
+            #e2e8f0 0
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 25px auto;
+    }
+
+    .accuracy-ring-inner {
+        width: 116px;
+        height: 116px;
+        border-radius: 50%;
+        background: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+    }
+
+    .accuracy-ring-inner strong {
+        font-size: 25px;
+        font-weight: 800;
+        color: var(--ring-color);
+    }
+
+    .accuracy-ring-inner span {
+        font-size: 10px;
+        color: #64748b;
+        margin-top: 6px;
+    }
+
+    .model-metric-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 0;
+        border-bottom: 1px solid #e2e8f0;
+        font-size: 11px;
+        color: #64748b;
+    }
+
+    .model-metric-row strong {
+        color: #172b42;
+    }
+
+
+    /* CHARTS */
+
+    .performance-chart-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+        margin-bottom: 25px;
+    }
+
+    .chart-container {
+        position: relative;
+        height: 330px;
+    }
+
+    .chart-description {
+        color: #64748b;
+        font-size: 11px;
+        line-height: 1.8;
+        margin-top: 16px;
+    }
+
+
+    /* TABLES */
+
+    .performance-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .performance-table-wrapper table {
+        width: 100%;
+        min-width: 850px;
+    }
+
+    .performance-table-wrapper th {
+        white-space: nowrap;
+    }
+
+    .performance-table-wrapper td {
+        white-space: nowrap;
+        font-size: 12px;
+    }
+
+    .best-row {
+        background: #f0fdfa !important;
+    }
+
+    .good-value {
+        color: #0d9488;
+        font-weight: 700;
+    }
+
+    .warning-value {
+        color: #d97706;
+        font-weight: 700;
+    }
+
+    .danger-value {
+        color: #dc2626;
+        font-weight: 700;
+    }
+
+
+    /* RESEARCH INFORMATION */
+
+    .research-info-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+        margin-bottom: 25px;
+    }
+
+    .research-info-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 17px;
+        padding: 24px;
+        border-top: 4px solid var(--accent);
+    }
+
+    .research-info-card i {
+        font-size: 27px;
+        color: var(--accent);
+        margin-bottom: 16px;
+    }
+
+    .research-info-card h3 {
+        font-size: 17px;
+        margin-bottom: 12px;
+    }
+
+    .research-info-card p {
+        color: #64748b;
+        font-size: 12px;
+        line-height: 1.9;
+    }
+
+
+    /* CONSENSUS SUMMARY */
+
+    .consensus-banner {
+        background: linear-gradient(
+            120deg,
+            #0b192e,
+            #164e63
+        );
+        color: white;
+        border-radius: 20px;
+        padding: 30px;
+        margin-bottom: 25px;
+    }
+
+    .consensus-banner h2 {
+        font-size: 26px;
+        margin-bottom: 15px;
+    }
+
+    .consensus-banner p {
+        color: #cbd5e1;
+        font-size: 13px;
+        line-height: 1.8;
+    }
+
+    .consensus-metrics {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 15px;
+        margin-top: 25px;
+    }
+
+    .consensus-metric {
+        padding: 20px;
+        border: 1px solid #ffffff20;
+        background: #ffffff0d;
+        border-radius: 14px;
+    }
+
+    .consensus-metric strong {
+        display: block;
+        color: #5eead4;
+        font-size: 29px;
+        margin-bottom: 10px;
+    }
+
+    .consensus-metric span {
+        color: #cbd5e1;
+        font-size: 11px;
+        line-height: 1.7;
+    }
+
+
+    /* AGREEMENT HEATMAP */
+
+    .heatmap-wrapper {
+        overflow-x: auto;
+    }
+
+    .heatmap-table {
+        width: 100%;
+        min-width: 600px;
+        border-collapse: separate;
+        border-spacing: 6px;
+    }
+
+    .heatmap-table th {
+        background: #f1f5f9;
+        padding: 17px;
+        color: #334155;
+        font-size: 11px;
+        border-radius: 8px;
+    }
+
+    .heatmap-table td {
+        padding: 22px 12px;
+        text-align: center;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .heatmap-table .model-name-cell {
+        background: #f1f5f9;
+        color: #334155;
+        font-size: 12px;
+        text-align: left;
+    }
+
+
+    /* GRAPH GALLERY */
+
+    .gallery-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 25px;
+    }
+
+    .gallery-filter {
+        padding: 11px 18px;
+        border: 1px solid #cbd5e1;
+        border-radius: 9px;
+        background: white;
+        color: #334155;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .gallery-filter:hover,
+    .gallery-filter.active {
+        background: #0d9488;
+        border-color: #0d9488;
+        color: white;
+    }
+
+    .graph-group {
+        margin-bottom: 35px;
+    }
+
+    .graph-group-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+        padding: 18px 22px;
+        background: linear-gradient(
+            120deg,
+            #0b192e,
+            #164e63
+        );
+        color: white;
+        border-radius: 13px;
+    }
+
+    .graph-group-heading h3 {
+        font-size: 17px;
+        flex: 1;
+    }
+
+    .graph-group-heading span {
+        background: #ffffff15;
+        border-radius: 20px;
+        padding: 7px 12px;
+        font-size: 10px;
+    }
+
+    .research-graph-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .research-graph-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 17px;
+        overflow: hidden;
+        transition: 0.3s;
+        min-width: 0;
+    }
+
+    .research-graph-card:hover {
+        box-shadow: 0 10px 25px #0f172a12;
+        transform: translateY(-3px);
+    }
+
+    .research-graph-image {
+        background: #f8fafc;
+        padding: 15px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .research-graph-image img {
+        width: 100%;
+        height: 300px;
+        object-fit: contain;
+        cursor: zoom-in;
+        background: white;
+        border-radius: 7px;
+    }
+
+    .graph-content {
+        padding: 20px;
+    }
+
+    .graph-content h4 {
+        font-size: 14px;
+        line-height: 1.7;
+        margin-bottom: 17px;
+    }
+
+    .graph-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .graph-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 13px;
+        border: none;
+        border-radius: 8px;
+        background: #f0fdfa;
+        color: #0f766e;
+        font-size: 11px;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .graph-action:hover {
+        background: #0d9488;
+        color: white;
+    }
+
+
+    /* EXPERIMENTAL WORKFLOW */
+
+    .workflow-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 20px;
+        margin-bottom: 25px;
+    }
+
+    .workflow-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 24px;
+        text-align: center;
+    }
+
+    .workflow-number {
+        width: 40px;
+        height: 40px;
+        background: #ccfbf1;
+        color: #0f766e;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        margin: 0 auto 18px;
+    }
+
+    .workflow-card i {
+        color: #0d9488;
+        font-size: 30px;
+        margin-bottom: 18px;
+    }
+
+    .workflow-card h3 {
+        font-size: 15px;
+        margin-bottom: 12px;
+    }
+
+    .workflow-card p {
+        font-size: 12px;
+        color: #64748b;
+        line-height: 1.8;
+    }
+
+
+    /* RESPONSIVE DESIGN */
+
+    @media (max-width: 1200px) {
+
+        .performance-grid,
+        .model-performance-grid,
+        .workflow-grid,
+        .consensus-metrics {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+    }
+
+    @media (max-width: 850px) {
+
+        .performance-chart-grid,
+        .research-graph-grid,
+        .research-info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .hero-content {
+            max-width: 100%;
+        }
+
+        .hero-icon {
+            right: 15px;
+            opacity: 0.12;
+        }
+
+    }
+
+    @media (max-width: 550px) {
+
+        .performance-hero {
+            padding: 25px;
+        }
+
+        .performance-grid,
+        .model-performance-grid,
+        .workflow-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .chart-container {
+            height: 280px;
+        }
+
+        .research-graph-image img {
+            height: 230px;
+        }
+
+        .consensus-metric strong {
+            font-size: 23px;
+        }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        html {
+            scroll-behavior: auto;
+        }
+
+        .hero-icon {
+            animation: none;
+        }
+
+    }
+
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+
+<!-- HERO SECTION -->
+
+<section class="performance-hero">
+
+    <div class="hero-content">
+
+        <span class="hero-tag">
+
+            <i class="fa-solid fa-flask"></i>
+
+            EXPERIMENTAL RESULTS & RESEARCH ANALYTICS
+
+        </span>
+
+        <h1>Research Performance Dashboard</h1>
+
+        <p>
+
+            Comprehensive evaluation of medical vision-language
+            models through classification performance,
+            conformal prediction, corruption robustness,
+            probability calibration and multi-model consensus.
+
+        </p>
+
+    </div>
+
+    <i class="fa-solid fa-chart-line hero-icon"
+       aria-hidden="true"></i>
+
+</section>
+
+
+<!-- ERROR MESSAGE -->
+
+{% if error %}
+
+<div class="alert alert-warning">
+
+    <i class="fa-solid fa-triangle-exclamation"></i>
+
+    <div>{{ error }}</div>
+
+</div>
+
+{% endif %}
+
+
+<!-- SUMMARY CARDS -->
+
+<div class="performance-grid">
+
+    <div class="performance-card"
+         style="--accent:#2563eb;--soft:#dbeafe;">
+
+        <div class="metric-icon">
+
+            <i class="fa-solid fa-brain"></i>
+
+        </div>
+
+        <h2 id="totalModels">4</h2>
+
+        <h4>Classification Models</h4>
+
+        <p>
+
+            BioMedCLIP, Matched MedCLIP,
+            ResNet50 and DenseNet121.
+
+        </p>
+
+    </div>
+
+
+    <div class="performance-card"
+         style="--accent:#0d9488;--soft:#ccfbf1;">
+
+        <div class="metric-icon">
+
+            <i class="fa-solid fa-bullseye"></i>
+
+        </div>
+
+        <h2 id="bestAccuracy">--</h2>
+
+        <h4>Best Clean Test Accuracy</h4>
+
+        <p id="bestModelName">
+
+            Calculated from saved experimental results.
+
+        </p>
+
+    </div>
+
+
+    <div class="performance-card"
+         style="--accent:#7c3aed;--soft:#ede9fe;">
+
+        <div class="metric-icon">
+
+            <i class="fa-solid fa-shield-halved"></i>
+
+        </div>
+
+        <h2>90 / 95%</h2>
+
+        <h4>Target Coverage Levels</h4>
+
+        <p>
+
+            Conformal prediction uncertainty
+            quantification targets.
+
+        </p>
+
+    </div>
+
+
+    <div class="performance-card"
+         style="--accent:#ea580c;--soft:#ffedd5;">
+
+        <div class="metric-icon">
+
+            <i class="fa-solid fa-chart-column"></i>
+
+        </div>
+
+        <h2 id="totalGraphs">
+
+            {{ total_graphs|default:"--" }}
+
+        </h2>
+
+        <h4>Research Graphs</h4>
+
+        <p>
+
+            Classification, robustness,
+            conformal and consensus visualizations.
+
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- SECTION NAVIGATION -->
+
+<div class="section-navigation">
+
+    <a href="#classification-section">
+
+        <i class="fa-solid fa-x-ray"></i>
+
+        Classification
+
+    </a>
+
+    <a href="#calibration-section">
+
+        <i class="fa-solid fa-sliders"></i>
+
+        Calibration
+
+    </a>
+
+    <a href="#conformal-section">
+
+        <i class="fa-solid fa-shield-halved"></i>
+
+        Conformal Prediction
+
+    </a>
+
+    <a href="#robustness-section">
+
+        <i class="fa-solid fa-layer-group"></i>
+
+        Robustness
+
+    </a>
+
+    <a href="#consensus-section">
+
+        <i class="fa-solid fa-users"></i>
+
+        Consensus
+
+    </a>
+
+    <a href="#gallery-section">
+
+        <i class="fa-solid fa-images"></i>
+
+        Research Graphs
+
+    </a>
+
+</div>
+
+
+<!-- EXPERIMENTAL CONFIGURATION -->
+
+<div class="section-heading">
+
+    <h2>Experimental Configuration</h2>
+
+    <p>
+
+        Dataset partitions and evaluation settings
+        used in the classification experiments.
+
+    </p>
+
+</div>
+
+
+<div class="performance-grid">
+
+    <div class="performance-card"
+         style="--accent:#2563eb;--soft:#dbeafe;">
+
+        <div class="metric-icon">
+
+            <i class="fa-solid fa-database"></i>
+
+        </div>
+
+        <h2>3,327</h2>
+
+        <h4>Training Samples</h4>
+
+        <p>
+
+            Used to train the classification heads.
+
+        </p>
+
+    </div>
+
+
+    <div class="performance-card"
+         style="--accent:#7c3aed;--soft:#ede9fe;">
+
+        <div class="metric-icon">
+
+            <i class="fa-solid fa-list-check"></i>
+
+        </div>
+
+        <h2>713</h2>
+
+        <h4>Validation Samples</h4>
+
+        <p>
+
+            Used for model selection and validation.
+
+        </p>
+
+    </div>
+
+
+    <div class="performance-card"
+         style="--accent:#0d9488;--soft:#ccfbf1;">
+
+        <div class="metric-icon">
+
+            <i class="fa-solid fa-shield"></i>
+
+        </div>
+
+        <h2>713</h2>
+
+        <h4>Calibration Samples</h4>
+
+        <p>
+
+            Used to calculate conformal thresholds.
+
+        </p>
+
+    </div>
+
+
+    <div class="performance-card"
+         style="--accent:#ea580c;--soft:#ffedd5;">
+
+        <div class="metric-icon">
+
+            <i class="fa-solid fa-vial"></i>
+
+        </div>
+
+        <h2>618</h2>
+
+        <h4>Held-out Test Samples</h4>
+
+        <p>
+
+            Used for final experimental evaluation.
+
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- CLASSIFICATION PERFORMANCE -->
+
+<section id="classification-section">
+
+    <div class="section-heading">
+
+        <h2>Classification Model Performance</h2>
+
+        <p>
+
+            Comparative evaluation of four trained
+            classification models on the clean test dataset.
+
+        </p>
+
+    </div>
+
+
+    <div class="model-performance-grid"
+         id="modelPerformanceCards">
+
+    </div>
+
+
+    <div class="performance-chart-grid">
+
+        <div class="card">
+
+            <div class="card-title">
+
+                <i class="fa-solid fa-chart-column"></i>
+
+                Classification Accuracy Comparison
+
+            </div>
+
+            <div class="chart-container">
+
+                <canvas id="accuracyChart"></canvas>
+
+            </div>
+
+            <p class="chart-description">
+
+                Percentage of correctly classified
+                images in the held-out test dataset.
+
+            </p>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="card-title">
+
+                <i class="fa-solid fa-chart-column"></i>
+
+                Precision, Recall and F1-Score
+
+            </div>
+
+            <div class="chart-container">
+
+                <canvas id="classificationChart"></canvas>
+
+            </div>
+
+            <p class="chart-description">
+
+                Comparative classification metrics
+                with Pneumonia as the positive class.
+
+            </p>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="card-title">
+
+                <i class="fa-solid fa-chart-line"></i>
+
+                AUROC Comparison
+
+            </div>
+
+            <div class="chart-container">
+
+                <canvas id="aurocChart"></canvas>
+
+            </div>
+
+            <p class="chart-description">
+
+                Measures the ability of each model
+                to distinguish between Normal and
+                Pneumonia images across decision thresholds.
+
+            </p>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="card-title">
+
+                <i class="fa-solid fa-chart-column"></i>
+
+                Sensitivity and Specificity
+
+            </div>
+
+            <div class="chart-container">
+
+                <canvas id="sensitivityChart"></canvas>
+
+            </div>
+
+            <p class="chart-description">
+
+                Sensitivity measures Pneumonia detection.
+                Specificity measures Normal classification.
+
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- CLASSIFICATION TABLE -->
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-table"></i>
+
+            Complete Classification Performance
+
+        </div>
+
+
+        <div class="performance-table-wrapper">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>Model</th>
+
+                        <th>Accuracy</th>
+
+                        <th>Balanced Accuracy</th>
+
+                        <th>Precision</th>
+
+                        <th>Recall</th>
+
+                        <th>Specificity</th>
+
+                        <th>F1-Score</th>
+
+                        <th>AUROC</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="classificationTableBody">
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- CONFUSION MATRICES -->
+
+    <div class="section-heading">
+
+        <h2>Confusion Matrix Analysis</h2>
+
+        <p>
+
+            Actual versus predicted classification
+            counts for each model.
+
+        </p>
+
+    </div>
+
+
+    <div class="performance-chart-grid"
+         id="confusionMatrixGrid">
+
+    </div>
+
+</section>
+
+
+<!-- CALIBRATION PERFORMANCE -->
+
+<section id="calibration-section">
+
+    <div class="section-heading">
+
+        <h2>Probability Calibration Analysis</h2>
+
+        <p>
+
+            Evaluate how closely predicted probabilities
+            correspond to observed classification correctness.
+
+        </p>
+
+    </div>
+
+
+    <div class="performance-chart-grid">
+
+        <div class="card">
+
+            <div class="card-title">
+
+                <i class="fa-solid fa-chart-column"></i>
+
+                Expected Calibration Error
+
+            </div>
+
+            <div class="chart-container">
+
+                <canvas id="eceChart"></canvas>
+
+            </div>
+
+            <p class="chart-description">
+
+                Lower ECE indicates better alignment
+                between confidence and observed accuracy.
+
+                The experiment uses 15 calibration bins.
+
+            </p>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="card-title">
+
+                <i class="fa-solid fa-chart-column"></i>
+
+                Brier Score Comparison
+
+            </div>
+
+            <div class="chart-container">
+
+                <canvas id="brierChart"></canvas>
+
+            </div>
+
+            <p class="chart-description">
+
+                Lower Brier scores indicate better
+                probabilistic prediction performance.
+
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-table"></i>
+
+            Calibration Metrics
+
+        </div>
+
+        <div class="performance-table-wrapper">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>Model</th>
+
+                        <th>ECE (%)</th>
+
+                        <th>Brier Score</th>
+
+                        <th>Mean Confidence</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="calibrationTableBody">
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <div class="research-info-grid">
+
+        <div class="research-info-card"
+             style="--accent:#2563eb;">
+
+            <i class="fa-solid fa-bullseye"></i>
+
+            <h3>Accuracy</h3>
+
+            <p>
+
+                Measures the proportion of correct
+                predictions among all test samples.
+
+            </p>
+
+        </div>
+
+
+        <div class="research-info-card"
+             style="--accent:#7c3aed;">
+
+            <i class="fa-solid fa-gauge-high"></i>
+
+            <h3>Confidence</h3>
+
+            <p>
+
+                Represents the probability assigned
+                to a model's selected class.
+
+                High confidence does not guarantee
+                a correct prediction.
+
+            </p>
+
+        </div>
+
+
+        <div class="research-info-card"
+             style="--accent:#0d9488;">
+
+            <i class="fa-solid fa-scale-balanced"></i>
+
+            <h3>Calibration</h3>
+
+            <p>
+
+                Evaluates whether predicted probabilities
+                correspond to observed frequencies
+                of correct predictions.
+
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- CONFORMAL PREDICTION -->
+
+<section id="conformal-section">
+
+    <div class="section-heading">
+
+        <h2>Conformal Prediction Performance</h2>
+
+        <p>
+
+            Compare uncertainty quantification methods
+            using target coverage, empirical coverage
+            and prediction set efficiency.
+
+        </p>
+
+    </div>
+
+
+    <div class="research-info-grid">
+
+        <div class="research-info-card"
+             style="--accent:#2563eb;">
+
+            <i class="fa-solid fa-shield-halved"></i>
+
+            <h3>MAPIE</h3>
+
+            <p>
+
+                Split conformal classification using
+                the Least Ambiguous Classifier
+                conformity score (LAC).
+
+            </p>
+
+        </div>
+
+
+        <div class="research-info-card"
+             style="--accent:#7c3aed;">
+
+            <i class="fa-solid fa-fire"></i>
+
+            <h3>TorchCP</h3>
+
+            <p>
+
+                PyTorch-based split conformal prediction
+                using the THR scoring method.
+
+            </p>
+
+        </div>
+
+
+        <div class="research-info-card"
+             style="--accent:#0d9488;">
+
+            <i class="fa-solid fa-layer-group"></i>
+
+            <h3>Randomized APS</h3>
+
+            <p>
+
+                Adaptive Prediction Sets using cumulative
+                class probabilities and randomization
+                for uncertainty quantification.
+
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- FRAMEWORK COVERAGE CHARTS -->
+
+    <div class="performance-chart-grid">
+
+        <div class="card">
+
+            <div class="card-title">
+
+                <i class="fa-solid fa-chart-column"></i>
+
+                Framework Coverage — 90% Target
+
+            </div>
+
+            <div class="chart-container">
+
+                <canvas id="coverage90Chart"></canvas>
+
+            </div>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="card-title">
+
+                <i class="fa-solid fa-chart-column"></i>
+
+                Framework Coverage — 95% Target
+
+            </div>
+
+            <div class="chart-container">
+
+                <canvas id="coverage95Chart"></canvas>
+
+            </div>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="card-title">
+
+                <i class="fa-solid fa-chart-line"></i>
+
+                Empirical Coverage Comparison
+
+            </div>
+
+            <div class="chart-container">
+
+                <canvas id="coverageLineChart"></canvas>
+
+            </div>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="card-title">
+
+                <i class="fa-solid fa-chart-column"></i>
+
+                Average Prediction Set Size
+
+            </div>
+
+            <div class="chart-container">
+
+                <canvas id="setSizeChart"></canvas>
+
+            </div>
+
+            <p class="chart-description">
+
+                The number of classes included in a
+                prediction set ranges from zero to two.
+
+                Smaller sets are more informative only
+                when sufficient coverage is maintained.
+
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- FRAMEWORK TABLE -->
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-table"></i>
+
+            MAPIE vs TorchCP Comparison
+
+        </div>
+
+
+        <div class="performance-table-wrapper">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>Model</th>
+
+                        <th>Framework</th>
+
+                        <th>Method</th>
+
+                        <th>Target Coverage</th>
+
+                        <th>Empirical Coverage</th>
+
+                        <th>Coverage Gap</th>
+
+                        <th>Average Set Size</th>
+
+                        <th>Normal Coverage</th>
+
+                        <th>Pneumonia Coverage</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="frameworkTableBody">
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- FRAMEWORK AGREEMENT -->
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-handshake"></i>
+
+            MAPIE and TorchCP Prediction Set Agreement
+
+        </div>
+
+
+        <div class="performance-table-wrapper">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>Model</th>
+
+                        <th>Target Coverage</th>
+
+                        <th>Matching Sets</th>
+
+                        <th>Different Sets</th>
+
+                        <th>Agreement</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="frameworkAgreementBody">
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <div class="alert alert-info">
+
+        <i class="fa-solid fa-circle-info"></i>
+
+        <div>
+
+            <strong>Understanding Conformal Coverage</strong>
+
+            <p>
+
+                Target coverage represents the intended
+                coverage level.
+
+                Empirical coverage is the observed proportion
+                of test samples whose true class is included
+                in the prediction set.
+
+                The two values may differ, particularly
+                under distribution shift.
+
+                Agreement between MAPIE and TorchCP does
+                not mean that every prediction set is correct.
+
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- CORRUPTION ROBUSTNESS -->
+
+<section id="robustness-section">
+
+    <div class="section-heading">
+
+        <h2>Corruption Robustness Evaluation</h2>
+
+        <p>
+
+            Dataset-level evaluation under Gaussian noise,
+            Gaussian blur, reduced brightness and
+            reduced contrast at three severity levels.
+
+        </p>
+
+    </div>
+
+
+    <div class="performance-grid">
+
+        <div class="performance-card"
+             style="--accent:#2563eb;--soft:#dbeafe;">
+
+            <div class="metric-icon">
+
+                <i class="fa-solid fa-layer-group"></i>
+
+            </div>
+
+            <h2>12</h2>
+
+            <h4>Corrupted Conditions</h4>
+
+            <p>
+
+                Four corruption types and three severity levels.
+
+            </p>
+
+        </div>
+
+
+        <div class="performance-card"
+             style="--accent:#7c3aed;--soft:#ede9fe;">
+
+            <div class="metric-icon">
+
+                <i class="fa-solid fa-chart-column"></i>
+
+            </div>
+
+            <h2 id="classificationEvaluations">52</h2>
+
+            <h4>Classification Evaluations</h4>
+
+            <p>
+
+                Four models across thirteen image conditions.
+
+            </p>
+
+        </div>
+
+
+        <div class="performance-card"
+             style="--accent:#0d9488;--soft:#ccfbf1;">
+
+            <div class="metric-icon">
+
+                <i class="fa-solid fa-shield"></i>
+
+            </div>
+
+            <h2 id="conformalEvaluations">312</h2>
+
+            <h4>Conformal Evaluations</h4>
+
+            <p>
+
+                Four models, thirteen conditions,
+                three methods and two coverage levels.
+
+            </p>
+
+        </div>
+
+
+        <div class="performance-card"
+             style="--accent:#ea580c;--soft:#ffedd5;">
+
+            <div class="metric-icon">
+
+                <i class="fa-solid fa-flask"></i>
+
+            </div>
+
+            <h2 id="frameworkEvaluations">16</h2>
+
+            <h4>Framework Evaluations</h4>
+
+            <p>
+
+                Clean-test comparison of two conformal
+                frameworks across four models and two targets.
+
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- ROBUSTNESS CHARTS -->
+
+    <div class="performance-chart-grid">
+
+        <div class="card">
+
+            <div class="card-title">
+
+                <i class="fa-solid fa-chart-column"></i>
+
+                Clean vs Corrupted Accuracy
+
+            </div>
+
+            <div class="chart-container">
+
+                <canvas id="robustnessChart"></canvas>
+
+            </div>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="card-title">
+
+                <i class="fa-solid fa-chart-line"></i>
+
+                Accuracy Degradation
+
+            </div>
+
+            <div class="chart-container">
+
+                <canvas id="degradationChart"></canvas>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- CORRUPTION LINE GRAPHS -->
+
+    <div class="performance-chart-grid">
+
+        <div class="card">
+
+            <div class="card-title">
+
+                <i class="fa-solid fa-chart-line"></i>
+
+                Gaussian Noise Robustness
+
+            </div>
+
+            <div class="chart-container">
+
+                <canvas id="noisePerformanceChart"></canvas>
+
+            </div>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="card-title">
+
+                <i class="fa-solid fa-chart-line"></i>
+
+                Gaussian Blur Robustness
+
+            </div>
+
+            <div class="chart-container">
+
+                <canvas id="blurPerformanceChart"></canvas>
+
+            </div>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="card-title">
+
+                <i class="fa-solid fa-chart-line"></i>
+
+                Brightness Robustness
+
+            </div>
+
+            <div class="chart-container">
+
+                <canvas id="brightnessPerformanceChart"></canvas>
+
+            </div>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="card-title">
+
+                <i class="fa-solid fa-chart-line"></i>
+
+                Contrast Robustness
+
+            </div>
+
+            <div class="chart-container">
+
+                <canvas id="contrastPerformanceChart"></canvas>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ROBUSTNESS SUMMARY TABLE -->
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-table"></i>
+
+            Model Robustness Summary
+
+        </div>
+
+        <div class="performance-table-wrapper">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>Model</th>
+
+                        <th>Clean Accuracy</th>
+
+                        <th>Mean Corrupted Accuracy</th>
+
+                        <th>Mean Severe Accuracy</th>
+
+                        <th>Mean Accuracy Drop (pp)</th>
+
+                        <th>Severe Accuracy Drop (pp)</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="robustnessTableBody">
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- CORRUPTED CONFORMAL COVERAGE -->
+
+    <div class="section-heading">
+
+        <h2>Conformal Coverage Under Corruption</h2>
+
+        <p>
+
+            Randomized APS coverage under increasing
+            image degradation.
+
+        </p>
+
+    </div>
+
+
+    <div class="performance-chart-grid">
+
+        <div class="card">
+
+            <div class="card-title">
+
+                <i class="fa-solid fa-chart-line"></i>
+
+                Randomized APS — 90% Target
+
+            </div>
+
+            <div class="chart-container">
+
+                <canvas id="corruptedCoverage90Chart"></canvas>
+
+            </div>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="card-title">
+
+                <i class="fa-solid fa-chart-line"></i>
+
+                Randomized APS — 95% Target
+
+            </div>
+
+            <div class="chart-container">
+
+                <canvas id="corruptedCoverage95Chart"></canvas>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="alert alert-info">
+
+        <i class="fa-solid fa-circle-info"></i>
+
+        <div>
+
+            These graphs represent dataset-level
+            experimental accuracy and empirical coverage.
+
+            The separate live robustness module measures
+            prediction changes for an individual uploaded image.
+
+            The corruption experiments use synthetic
+            transformations rather than an external
+            corruption benchmark dataset.
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- CONSENSUS ANALYSIS -->
+
+<section id="consensus-section">
+
+    <div class="section-heading">
+
+        <h2>Multi-Model Consensus Analysis</h2>
+
+        <p>
+
+            Evaluate prediction agreement among the
+            four classification models on the clean test set.
+
+        </p>
+
+    </div>
+
+
+    <div class="consensus-banner">
+
+        <h2>
+
+            <i class="fa-solid fa-users"></i>
+
+            Collective Model Agreement
+
+        </h2>
+
+        <p>
+
+            Compare unanimous decisions, majority voting,
+            voting ties and soft voting performance.
+
+        </p>
+
+
+        <div class="consensus-metrics">
+
+            <div class="consensus-metric">
+
+                <strong id="meanAgreement">--</strong>
+
+                <span>Mean Model Agreement</span>
+
+            </div>
+
+
+            <div class="consensus-metric">
+
+                <strong id="unanimousCount">--</strong>
+
+                <span>Unanimous Predictions</span>
+
+            </div>
+
+
+            <div class="consensus-metric">
+
+                <strong id="majorityCount">--</strong>
+
+                <span>Majority Predictions</span>
+
+            </div>
+
+
+            <div class="consensus-metric">
+
+                <strong id="tieCount">--</strong>
+
+                <span>Voting Ties</span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="performance-chart-grid">
+
+        <div class="card">
+
+            <div class="card-title">
+
+                <i class="fa-solid fa-chart-pie"></i>
+
+                Consensus Distribution
+
+            </div>
+
+            <div class="chart-container">
+
+                <canvas id="consensusDistributionChart"></canvas>
+
+            </div>
+
+        </div>
+
+
+        <div class="card">
+
+            <div class="card-title">
+
+                <i class="fa-solid fa-chart-column"></i>
+
+                Individual Models and Soft Voting
+
+            </div>
+
+            <div class="chart-container">
+
+                <canvas id="consensusAccuracyChart"></canvas>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- AGREEMENT HEATMAP -->
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-table-cells"></i>
+
+            Pairwise Model Agreement Heatmap
+
+        </div>
+
+
+        <div class="heatmap-wrapper">
+
+            <table class="heatmap-table">
+
+                <thead id="agreementHeatmapHead">
+
+                </thead>
+
+                <tbody id="agreementHeatmapBody">
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="chart-description">
+
+            Each cell represents the percentage of
+            test images for which two models predicted
+            the same class.
+
+        </p>
+
+    </div>
+
+
+    <!-- CONSENSUS TABLE -->
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-table"></i>
+
+            Consensus Evaluation Metrics
+
+        </div>
+
+        <div class="performance-table-wrapper">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>Metric</th>
+
+                        <th>Result</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="consensusTableBody">
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <div class="alert alert-info">
+
+        <i class="fa-solid fa-circle-info"></i>
+
+        <div>
+
+            Model agreement indicates consistency,
+            not necessarily correctness.
+
+            Majority voting accuracy is calculated
+            only for non-tied predictions, while soft
+            voting accuracy is evaluated across all
+            test samples.
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- RESEARCH GRAPH GALLERY -->
+
+<section id="gallery-section">
+
+    <div class="section-heading">
+
+        <h2>Complete Research Graph Gallery</h2>
+
+        <p>
+
+            Explore the original research graphs generated
+            during model evaluation and comparative analysis.
+
+        </p>
+
+    </div>
+
+
+    <div class="gallery-controls">
+
+        <button type="button"
+                class="gallery-filter active"
+                data-category="all">
+
+            All Graphs
+
+        </button>
+
+
+        <button type="button"
+                class="gallery-filter"
+                data-category="classification">
+
+            Classification & Robustness
+
+        </button>
+
+
+        <button type="button"
+                class="gallery-filter"
+                data-category="frameworks">
+
+            Conformal Frameworks
+
+        </button>
+
+
+        <button type="button"
+                class="gallery-filter"
+                data-category="consensus">
+
+            Model Consensus
+
+        </button>
+
+    </div>
+
+
+    <div id="researchGallery">
+
+        {% for group in graph_groups %}
+
+        <div class="graph-group"
+             data-category="{{ group.category }}">
+
+            <div class="graph-group-heading">
+
+                <i class="fa-solid fa-chart-line"></i>
+
+                <h3>{{ group.title }}</h3>
+
+                <span>
+
+                    {{ group.total_graphs }} Graphs
+
+                </span>
+
+            </div>
+
+
+            <div class="research-graph-grid">
+
+                {% for graph in group.graphs %}
+
+                <div class="research-graph-card">
+
+                    <div class="research-graph-image">
+
+                        <img src="{% static graph.static_path %}"
+                             alt="{{ graph.title }}"
+                             loading="lazy"
+                             onclick="openImage(this.src)">
+
+                    </div>
+
+
+                    <div class="graph-content">
+
+                        <h4>{{ graph.title }}</h4>
+
+                        <div class="graph-actions">
+
+                            <button type="button"
+                                    class="graph-action"
+                                    onclick="openImage(this.closest('.research-graph-card').querySelector('img').src)">
+
+                                <i class="fa-solid fa-expand"></i>
+
+                                Full Screen
+
+                            </button>
+
+
+                            <a href="{% static graph.static_path %}"
+                               download="{{ graph.filename }}"
+                               class="graph-action">
+
+                                <i class="fa-solid fa-download"></i>
+
+                                Download Graph
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<!-- RESEARCH WORKFLOW -->
+
+<div class="section-heading">
+
+    <h2>Research Evaluation Workflow</h2>
+
+    <p>
+
+        The major stages used to evaluate
+        the reliability of the proposed framework.
+
+    </p>
+
+</div>
+
+
+<div class="workflow-grid">
+
+    <div class="workflow-card">
+
+        <div class="workflow-number">01</div>
+
+        <i class="fa-solid fa-brain"></i>
+
+        <h3>Feature Extraction</h3>
+
+        <p>
+
+            Extract image representations using
+            pretrained medical and visual encoders.
+
+        </p>
+
+    </div>
+
+
+    <div class="workflow-card">
+
+        <div class="workflow-number">02</div>
+
+        <i class="fa-solid fa-network-wired"></i>
+
+        <h3>Classification</h3>
+
+        <p>
+
+            Train and evaluate classification heads
+            for Normal and Pneumonia prediction.
+
+        </p>
+
+    </div>
+
+
+    <div class="workflow-card">
+
+        <div class="workflow-number">03</div>
+
+        <i class="fa-solid fa-shield-halved"></i>
+
+        <h3>Conformal Prediction</h3>
+
+        <p>
+
+            Calculate calibration thresholds and
+            generate uncertainty-aware prediction sets.
+
+        </p>
+
+    </div>
+
+
+    <div class="workflow-card">
+
+        <div class="workflow-number">04</div>
+
+        <i class="fa-solid fa-chart-line"></i>
+
+        <h3>Reliability Evaluation</h3>
+
+        <p>
+
+            Compare accuracy, calibration,
+            corruption robustness and model agreement.
+
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- DISCLAIMER -->
+
+<div class="alert alert-warning">
+
+    <i class="fa-solid fa-triangle-exclamation"></i>
+
+    <div>
+
+        <strong>Research Use Only</strong>
+
+        <p>
+
+            The displayed results are obtained from
+            experimental datasets and trained research models.
+
+            These results do not establish clinical validity
+            or diagnostic safety.
+
+            Classification accuracy, conformal coverage,
+            model agreement and retrieval similarity
+            represent different evaluation measurements.
+
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- PASS PYTHON DATA TO JAVASCRIPT -->
+
+{{ performance|json_script:"performanceData" }}
+
+{{ classification_results|json_script:"classificationData" }}
+
+{{ framework_results|json_script:"frameworkData" }}
+
+{{ framework_agreement|json_script:"frameworkAgreementData" }}
+
+{{ consensus_summary|json_script:"consensusData" }}
+
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+
+    // READ DJANGO JSON DATA
+
+    function readJSON(id, fallback) {
+
+        const element = document.getElementById(id);
+
+        if (!element) {
+
+            return fallback;
+
+        }
+
+        try {
+
+            const value = JSON.parse(element.textContent);
+
+            return value || fallback;
+
+        } catch (error) {
+
+            return fallback;
+
+        }
+
+    }
+
+
+    const performance = readJSON("performanceData", {});
+
+
+    const classification = performance.classification || {};
+
+    const conformal = performance.conformal || {};
+
+    const frameworks = performance.frameworks || {};
+
+    const consensus = performance.consensus || {};
+
+
+    const cleanResults = classification.clean_comparison
+
+        || readJSON("classificationData", []);
+
+
+    const frameworkResults = frameworks.comparison
+
+        || readJSON("frameworkData", []);
+
+
+    const frameworkAgreement = frameworks.agreement
+
+        || readJSON("frameworkAgreementData", []);
+
+
+    const consensusSummary = consensus.summary
+
+        || readJSON("consensusData", {});
+
+
+    const allClassificationResults =
+
+        classification.all_classification_results || [];
+
+
+    const allConformalResults =
+
+        conformal.all_conformal_results || [];
+
+
+    const modelColors = [
+
+        "#2563eb",
+
+        "#0d9488",
+
+        "#7c3aed",
+
+        "#ea580c"
+
+    ];
+
+
+    const modelNames = cleanResults.map(
+
+        row => row.model_name || row.model
+
+    );
+
+
+    // HELPER FUNCTIONS
+
+    function number(value) {
+
+        if (
+
+            value === undefined ||
+
+            value === null ||
+
+            value === ""
+
+        ) {
+
+            return null;
+
+        }
+
+
+        const result = Number(value);
+
+
+        return Number.isFinite(result)
+
+            ? result
+
+            : null;
+
+    }
+
+
+    function percent(value) {
+
+        const result = number(value);
+
+
+        if (result === null) {
+
+            return null;
+
+        }
+
+
+        return result <= 1
+
+            ? result * 100
+
+            : result;
+
+    }
+
+
+    function fixed(value, digits = 2) {
+
+        const result = number(value);
+
+
+        return result === null
+
+            ? "--"
+
+            : result.toFixed(digits);
+
+    }
+
+
+    function percentText(value) {
+
+        const result = percent(value);
+
+
+        return result === null
+
+            ? "--"
+
+            : result.toFixed(2) + "%";
+
+    }
+
+
+    function directPercentText(value) {
+
+        const result = number(value);
+
+
+        return result === null
+
+            ? "--"
+
+            : result.toFixed(2) + "%";
+
+    }
+
+
+    function average(values) {
+
+        const validValues = values.filter(
+
+            value => value !== null && Number.isFinite(value)
+
+        );
+
+
+        if (validValues.length === 0) {
+
+            return null;
+
+        }
+
+
+        return validValues.reduce(
+
+            (sum, value) => sum + value,
+
+            0
+
+        ) / validValues.length;
+
+    }
+
+
+    function setText(id, value) {
+
+        const element = document.getElementById(id);
+
+
+        if (element) {
+
+            element.textContent = value;
+
+        }
+
+    }
+
+
+    function addCell(row, value, className = "") {
+
+        const cell = document.createElement("td");
+
+        cell.textContent = value;
+
+
+        if (className) {
+
+            cell.className = className;
+
+        }
+
+
+        row.appendChild(cell);
+
+        return cell;
+
+    }
+
+
+    function addTableRow(id, values, className = "") {
+
+        const body = document.getElementById(id);
+
+
+        if (!body) {
+
+            return;
+
+        }
+
+
+        const row = document.createElement("tr");
+
+        row.className = className;
+
+
+        values.forEach(value => addCell(row, value));
+
+
+        body.appendChild(row);
+
+    }
+
+
+    function addMetric(container, label, value) {
+
+        const row = document.createElement("div");
+
+        row.className = "model-metric-row";
+
+
+        const name = document.createElement("span");
+
+        name.textContent = label;
+
+
+        const result = document.createElement("strong");
+
+        result.textContent = value;
+
+
+        row.appendChild(name);
+
+        row.appendChild(result);
+
+        container.appendChild(row);
+
+    }
+
+
+    function normalizeName(value) {
+
+        return String(value || "")
+
+            .toLowerCase()
+
+            .replace("matched", "")
+
+            .replace(/[^a-z0-9]/g, "");
+
+    }
+
+
+    function sameModel(row, model) {
+
+        return [
+
+            row.model,
+
+            row.model_name,
+
+            row.model_key
+
+        ].some(
+
+            name => normalizeName(name) === normalizeName(model)
+
+        );
+
+    }
+
+
+    function getCoverage(row) {
+
+        return percent(row.target_coverage);
+
+    }
+
+
+    // FIND BEST MODEL
+
+    const validResults = cleanResults.filter(
+
+        row => number(row.accuracy) !== null
+
+    );
+
+
+    const bestModel = validResults.length > 0
+
+        ? validResults.reduce(
+
+            (best, row) =>
+
+                Number(row.accuracy) > Number(best.accuracy)
+
+                    ? row
+
+                    : best
+
+        )
+
+        : null;
+
+
+    if (bestModel) {
+
+        setText(
+
+            "bestAccuracy",
+
+            percentText(bestModel.accuracy)
+
+        );
+
+
+        setText(
+
+            "bestModelName",
+
+            (bestModel.model_name || bestModel.model)
+
+            + " achieved the highest clean test accuracy."
+
+        );
+
+    }
+
+
+    setText("totalModels", cleanResults.length || "--");
+
+
+    if (allClassificationResults.length) {
+
+        setText(
+
+            "classificationEvaluations",
+
+            allClassificationResults.length
+
+        );
+
+    }
+
+
+    if (allConformalResults.length) {
+
+        setText(
+
+            "conformalEvaluations",
+
+            allConformalResults.length
+
+        );
+
+    }
+
+
+    if (frameworkResults.length) {
+
+        setText(
+
+            "frameworkEvaluations",
+
+            frameworkResults.length
+
+        );
+
+    }
+
+
+    // GENERATE MODEL PERFORMANCE CARDS
+
+    const modelCards =
+
+        document.getElementById("modelPerformanceCards");
+
+
+    const modelDescriptions = {
+
+        biomedclip:
+
+            "Biomedical vision-language encoder",
+
+        medclip:
+
+            "Medical image-text pretrained encoder",
+
+        resnet50:
+
+            "Residual convolutional neural network",
+
+        densenet121:
+
+            "Densely connected convolutional network"
+
+    };
+
+
+    cleanResults.forEach(function (model, index) {
+
+        const card = document.createElement("div");
+
+        card.className = "model-performance-card";
+
+
+        const symbol = document.createElement("div");
+
+        symbol.className = "model-symbol";
+
+        symbol.style.color = modelColors[index % 4];
+
+
+        const icon = document.createElement("i");
+
+        icon.className = "fa-solid fa-brain";
+
+
+        symbol.appendChild(icon);
+
+        card.appendChild(symbol);
+
+
+        const heading = document.createElement("h3");
+
+        heading.textContent =
+
+            model.model_name || model.model;
+
+
+        card.appendChild(heading);
+
+
+        const description = document.createElement("p");
+
+        description.className = "model-description";
+
+        description.textContent =
+
+            modelDescriptions[normalizeName(model.model)]
+
+            || "Medical image classification model";
+
+
+        card.appendChild(description);
+
+
+        if (model === bestModel) {
+
+            const label = document.createElement("span");
+
+            label.className = "best-model-label";
+
+            label.textContent = "Highest Test Accuracy";
+
+            card.appendChild(label);
+
+        }
+
+
+        const ring = document.createElement("div");
+
+        ring.className = "accuracy-ring";
+
+        ring.style.setProperty(
+
+            "--accuracy",
+
+            percent(model.accuracy) || 0
+
+        );
+
+        ring.style.setProperty(
+
+            "--ring-color",
+
+            modelColors[index % 4]
+
+        );
+
+
+        const inner = document.createElement("div");
+
+        inner.className = "accuracy-ring-inner";
+
+
+        const accuracy = document.createElement("strong");
+
+        accuracy.textContent = percentText(model.accuracy);
+
+
+        const caption = document.createElement("span");
+
+        caption.textContent = "Test Accuracy";
+
+
+        inner.appendChild(accuracy);
+
+        inner.appendChild(caption);
+
+        ring.appendChild(inner);
+
+        card.appendChild(ring);
+
+
+        addMetric(
+
+            card,
+
+            "Precision",
+
+            percentText(model.precision)
+
+        );
+
+
+        addMetric(
+
+            card,
+
+            "Recall",
+
+            percentText(model.recall)
+
+        );
+
+
+        addMetric(
+
+            card,
+
+            "F1-Score",
+
+            percentText(model.f1_score)
+
+        );
+
+
+        addMetric(
+
+            card,
+
+            "AUROC",
+
+            fixed(model.auroc, 4)
+
+        );
+
+
+        addMetric(
+
+            card,
+
+            "ECE",
+
+            percentText(model.ece_15_bins)
+
+        );
+
+
+        addMetric(
+
+            card,
+
+            "Brier Score",
+
+            fixed(model.brier_score, 4)
+
+        );
+
+
+        modelCards.appendChild(card);
+
+    });
+
+
+    // CLASSIFICATION PERFORMANCE TABLE
+
+    cleanResults.forEach(function (model) {
+
+        addTableRow(
+
+            "classificationTableBody",
+
+            [
+
+                model.model_name || model.model,
+
+                percentText(model.accuracy),
+
+                percentText(model.balanced_accuracy),
+
+                percentText(model.precision),
+
+                percentText(model.recall),
+
+                percentText(model.specificity),
+
+                percentText(model.f1_score),
+
+                fixed(model.auroc, 4)
+
+            ],
+
+            model === bestModel ? "best-row" : ""
+
+        );
+
+
+        addTableRow(
+
+            "calibrationTableBody",
+
+            [
+
+                model.model_name || model.model,
+
+                percentText(model.ece_15_bins),
+
+                fixed(model.brier_score, 4),
+
+                percentText(model.mean_max_probability)
+
+            ]
+
+        );
+
+    });
+
+
+    // CONFUSION MATRICES
+
+    const confusionGrid =
+
+        document.getElementById("confusionMatrixGrid");
+
+
+    cleanResults.forEach(function (model) {
+
+        let matrix;
+
+
+        try {
+
+            matrix = typeof model.confusion_matrix === "string"
+
+                ? JSON.parse(model.confusion_matrix)
+
+                : model.confusion_matrix;
+
+        } catch (error) {
+
+            return;
+
+        }
+
+
+        if (!Array.isArray(matrix) || matrix.length !== 2) {
+
+            return;
+
+        }
+
+
+        const card = document.createElement("div");
+
+        card.className = "card";
+
+
+        const title = document.createElement("div");
+
+        title.className = "card-title";
+
+        title.textContent = model.model_name || model.model;
+
+
+        card.appendChild(title);
+
+
+        const table = document.createElement("table");
+
+        table.className = "heatmap-table";
+
+        table.style.minWidth = "0";
+
+
+        const head = document.createElement("tr");
+
+
+        [
+
+            "Actual / Predicted",
+
+            "Normal",
+
+            "Pneumonia"
+
+        ].forEach(function (label) {
+
+            const th = document.createElement("th");
+
+            th.textContent = label;
+
+            head.appendChild(th);
+
+        });
+
+
+        table.appendChild(head);
+
+
+        matrix.forEach(function (values, index) {
+
+            const row = document.createElement("tr");
+
+
+            addCell(
+
+                row,
+
+                index === 0 ? "Normal" : "Pneumonia",
+
+                "model-name-cell"
+
+            );
+
+
+            values.forEach(function (value, column) {
+
+                const cell = addCell(row, value);
+
+
+                cell.style.background = index === column
+
+                    ? "#ccfbf1"
+
+                    : "#fee2e2";
+
+
+                cell.style.color = index === column
+
+                    ? "#0f766e"
+
+                    : "#b91c1c";
+
+            });
+
+
+            table.appendChild(row);
+
+        });
+
+
+        card.appendChild(table);
+
+        confusionGrid.appendChild(card);
+
+    });
+
+
+    // FRAMEWORK COMPARISON TABLE
+
+    frameworkResults.forEach(function (row) {
+
+        const target = getCoverage(row);
+
+        const empirical = percent(row.empirical_coverage);
+
+
+        const gap = target !== null && empirical !== null
+
+            ? empirical - target
+
+            : null;
+
+
+        addTableRow(
+
+            "frameworkTableBody",
+
+            [
+
+                row.model || row.model_name,
+
+                row.framework,
+
+                row.method,
+
+                directPercentText(target),
+
+                directPercentText(empirical),
+
+                gap === null ? "--" : gap.toFixed(2) + " pp",
+
+                fixed(row.average_set_size, 3),
+
+                percentText(row.normal_coverage),
+
+                percentText(row.pneumonia_coverage)
+
+            ]
+
+        );
+
+    });
+
+
+    // FRAMEWORK AGREEMENT TABLE
+
+    frameworkAgreement.forEach(function (row) {
+
+        addTableRow(
+
+            "frameworkAgreementBody",
+
+            [
+
+                row.model || row.model_name,
+
+                percentText(row.target_coverage),
+
+                row.matching_sets,
+
+                row.different_sets,
+
+                percentText(row.framework_agreement)
+
+            ]
+
+        );
+
+    });
+
+
+    // CORRUPTION ROBUSTNESS SUMMARY
+
+    const robustnessResults = modelNames.map(
+
+        function (modelName) {
+
+            const clean = cleanResults.find(
+
+                row => sameModel(row, modelName)
+
+            );
+
+
+            const corrupted = allClassificationResults.filter(
+
+                row =>
+
+                    sameModel(row, modelName)
+
+                    && Number(row.severity) > 0
+
+            );
+
+
+            const severe = corrupted.filter(
+
+                row => Number(row.severity) === 3
+
+            );
+
+
+            const cleanAccuracy = clean
+
+                ? percent(clean.accuracy)
+
+                : null;
+
+
+            const meanCorrupted = average(
+
+                corrupted.map(row => percent(row.accuracy))
+
+            );
+
+
+            const meanSevere = average(
+
+                severe.map(row => percent(row.accuracy))
+
+            );
+
+
+            return {
+
+                model: modelName,
+
+                clean: cleanAccuracy,
+
+                corrupted: meanCorrupted,
+
+                severe: meanSevere,
+
+                meanDrop:
+
+                    cleanAccuracy !== null
+
+                    && meanCorrupted !== null
+
+                        ? cleanAccuracy - meanCorrupted
+
+                        : null,
+
+                severeDrop:
+
+                    cleanAccuracy !== null
+
+                    && meanSevere !== null
+
+                        ? cleanAccuracy - meanSevere
+
+                        : null
+
+            };
+
+        }
+
+    );
+
+
+    robustnessResults.forEach(function (row) {
+
+        addTableRow(
+
+            "robustnessTableBody",
+
+            [
+
+                row.model,
+
+                directPercentText(row.clean),
+
+                directPercentText(row.corrupted),
+
+                directPercentText(row.severe),
+
+                fixed(row.meanDrop),
+
+                fixed(row.severeDrop)
+
+            ]
+
+        );
+
+    });
+
+
+    // CONSENSUS SUMMARY
+
+    setText(
+
+        "meanAgreement",
+
+        directPercentText(
+
+            consensusSummary.mean_model_agreement
+
+        )
+
+    );
+
+
+    setText(
+
+        "unanimousCount",
+
+        consensusSummary.unanimous_count ?? "--"
+
+    );
+
+
+    setText(
+
+        "majorityCount",
+
+        consensusSummary.majority_count ?? "--"
+
+    );
+
+
+    setText(
+
+        "tieCount",
+
+        consensusSummary.tie_count ?? "--"
+
+    );
+
+
+    const consensusMetrics = [
+
+        [
+
+            "Total Test Images",
+
+            consensusSummary.total_test_images ?? "--"
+
+        ],
+
+        [
+
+            "Mean Model Agreement",
+
+            directPercentText(
+
+                consensusSummary.mean_model_agreement
+
+            )
+
+        ],
+
+        [
+
+            "Unanimous Predictions",
+
+            consensusSummary.unanimous_count ?? "--"
+
+        ],
+
+        [
+
+            "Majority Predictions",
+
+            consensusSummary.majority_count ?? "--"
+
+        ],
+
+        [
+
+            "Voting Ties",
+
+            consensusSummary.tie_count ?? "--"
+
+        ],
+
+        [
+
+            "Majority Voting Accuracy (Non-Tied)",
+
+            directPercentText(
+
+                consensusSummary.majority_voting_accuracy_non_tied
+
+            )
+
+        ],
+
+        [
+
+            "Majority Voting Evaluated Samples",
+
+            consensusSummary.majority_voting_evaluated_samples
+
+                ?? "--"
+
+        ],
+
+        [
+
+            "Majority Voting Decision Rate",
+
+            directPercentText(
+
+                consensusSummary.majority_voting_decision_rate
+
+            )
+
+        ],
+
+        [
+
+            "Soft Voting Accuracy",
+
+            directPercentText(
+
+                consensusSummary.soft_voting_accuracy
+
+            )
+
+        ]
+
+    ];
+
+
+    consensusMetrics.forEach(function (metric) {
+
+        addTableRow("consensusTableBody", metric);
+
+    });
+
+
+    // PAIRWISE AGREEMENT HEATMAP
+
+    const agreementMatrix =
+
+        consensusSummary.pairwise_agreement || {};
+
+
+    const agreementModels = Object.keys(agreementMatrix);
+
+
+    const heatmapHead =
+
+        document.getElementById("agreementHeatmapHead");
+
+
+    const heatmapBody =
+
+        document.getElementById("agreementHeatmapBody");
+
+
+    if (agreementModels.length > 0) {
+
+        const headerRow = document.createElement("tr");
+
+
+        ["Model", ...agreementModels].forEach(function (name) {
+
+            const th = document.createElement("th");
+
+            th.textContent = name;
+
+            headerRow.appendChild(th);
+
+        });
+
+
+        heatmapHead.appendChild(headerRow);
+
+
+        agreementModels.forEach(function (model) {
+
+            const row = document.createElement("tr");
+
+
+            addCell(row, model, "model-name-cell");
+
+
+            agreementModels.forEach(function (otherModel) {
+
+                const value = number(
+
+                    agreementMatrix[model][otherModel]
+
+                );
+
+
+                const cell = addCell(
+
+                    row,
+
+                    directPercentText(value)
+
+                );
+
+
+                if (value !== null) {
+
+                    const opacity = Math.min(
+
+                        0.95,
+
+                        Math.max(0.15, value / 100)
+
+                    );
+
+
+                    cell.style.background =
+
+                        `rgba(13, 148, 136, ${opacity})`;
+
+
+                    cell.style.color =
+
+                        opacity > 0.65 ? "white" : "#0f172a";
+
+                }
+
+            });
+
+
+            heatmapBody.appendChild(row);
+
+        });
+
+    }
+
+
+    // RESEARCH GRAPH GALLERY
+
+    const graphFilters =
+
+        document.querySelectorAll(".gallery-filter");
+
+
+    graphFilters.forEach(function (button) {
+
+        button.addEventListener("click", function () {
+
+            const category = this.dataset.category;
+
+
+            graphFilters.forEach(
+
+                item => item.classList.remove("active")
+
+            );
+
+
+            this.classList.add("active");
+
+
+            document.querySelectorAll(".graph-group")
+
+                .forEach(function (group) {
+
+                    group.style.display =
+
+                        category === "all"
+
+                        || group.dataset.category === category
+
+                            ? ""
+
+                            : "none";
+
+                });
+
+        });
+
+    });
+
+
+    const galleryGraphCount =
+
+        document.querySelectorAll(".research-graph-card").length;
+
+
+    setText("totalGraphs", galleryGraphCount);
+
+
+    // FALLBACK GALLERY FROM PERFORMANCE SERVICE
+
+    if (
+
+        galleryGraphCount === 0
+
+        && performance.graphs
+
+        && performance.graphs.graph_groups
+
+    ) {
+
+        const gallery = document.getElementById("researchGallery");
+
+
+        performance.graphs.graph_groups.forEach(function (group) {
+
+            const wrapper = document.createElement("div");
+
+            wrapper.className = "graph-group";
+
+            wrapper.dataset.category = group.category;
+
+
+            const heading = document.createElement("div");
+
+            heading.className = "graph-group-heading";
+
+
+            const title = document.createElement("h3");
+
+            title.textContent = group.title;
+
+            heading.appendChild(title);
+
+            wrapper.appendChild(heading);
+
+
+            const grid = document.createElement("div");
+
+            grid.className = "research-graph-grid";
+
+
+            group.graphs.forEach(function (graph) {
+
+                const card = document.createElement("div");
+
+                card.className = "research-graph-card";
+
+
+                const imageBox = document.createElement("div");
+
+                imageBox.className = "research-graph-image";
+
+
+                const img = document.createElement("img");
+
+                img.src = "{% get_static_prefix %}" + graph.static_path;
+
+                img.alt = graph.title;
+
+                img.loading = "lazy";
+
+
+                img.addEventListener("click", function () {
+
+                    openImage(this.src);
+
+                });
+
+
+                imageBox.appendChild(img);
+
+                card.appendChild(imageBox);
+
+
+                const content = document.createElement("div");
+
+                content.className = "graph-content";
+
+
+                const title = document.createElement("h4");
+
+                title.textContent = graph.title;
+
+                content.appendChild(title);
+
+
+                const link = document.createElement("a");
+
+                link.href = img.src;
+
+                link.download = graph.filename;
+
+                link.className = "graph-action";
+
+                link.textContent = "Download Graph";
+
+
+                content.appendChild(link);
+
+                card.appendChild(content);
+
+                grid.appendChild(card);
+
+            });
+
+
+            wrapper.appendChild(grid);
+
+            gallery.appendChild(wrapper);
+
+        });
+
+
+        setText(
+
+            "totalGraphs",
+
+            document.querySelectorAll(".research-graph-card").length
+
+        );
+
+    }
+
+
+    // CHART OPTIONS
+
+    function chartOptions(axisTitle, maximum = null) {
+
+        const yAxis = {
+
+            beginAtZero: true,
+
+            title: {
+
+                display: true,
+
+                text: axisTitle
+
+            }
+
+        };
+
+
+        if (maximum !== null) {
+
+            yAxis.max = maximum;
+
+        }
+
+
+        return {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            interaction: {
+
+                mode: "index",
+
+                intersect: false
+
+            },
+
+            plugins: {
+
+                legend: {
+
+                    position: "bottom"
+
+                }
+
+            },
+
+            scales: {
+
+                y: yAxis,
+
+                x: {
+
+                    grid: {
+
+                        display: false
+
+                    }
+
+                }
+
+            }
+
+        };
+
+    }
+
+
+    function barDataset(label, values, color) {
+
+        return {
+
+            label: label,
+
+            data: values,
+
+            backgroundColor: color,
+
+            borderRadius: 7,
+
+            maxBarThickness: 65
+
+        };
+
+    }
+
+
+    function lineDataset(label, values, color) {
+
+        return {
+
+            label: label,
+
+            data: values,
+
+            borderColor: color,
+
+            backgroundColor: color,
+
+            borderWidth: 3,
+
+            pointRadius: 5,
+
+            pointHoverRadius: 8,
+
+            tension: 0,
+
+            spanGaps: false
+
+        };
+
+    }
+
+
+    function createChart(
+
+        id,
+
+        type,
+
+        labels,
+
+        datasets,
+
+        options
+
+    ) {
+
+        const canvas = document.getElementById(id);
+
+
+        if (!canvas || typeof Chart === "undefined") {
+
+            return;
+
+        }
+
+
+        new Chart(canvas, {
+
+            type: type,
+
+            data: {
+
+                labels: labels,
+
+                datasets: datasets
+
+            },
+
+            options: options
+
+        });
+
+    }
+
+
+    // GENERATE ALL INTERACTIVE CHARTS
+
+    if (typeof Chart !== "undefined") {
+
+
+        // ACCURACY
+
+        createChart(
+
+            "accuracyChart",
+
+            "bar",
+
+            modelNames,
+
+            [
+
+                barDataset(
+
+                    "Accuracy",
+
+                    cleanResults.map(
+
+                        row => percent(row.accuracy)
+
+                    ),
+
+                    modelColors
+
+                )
+
+            ],
+
+            chartOptions("Accuracy (%)", 100)
+
+        );
+
+
+        // PRECISION, RECALL AND F1
+
+        createChart(
+
+            "classificationChart",
+
+            "bar",
+
+            modelNames,
+
+            [
+
+                barDataset(
+
+                    "Precision",
+
+                    cleanResults.map(
+
+                        row => percent(row.precision)
+
+                    ),
+
+                    "#2563eb"
+
+                ),
+
+                barDataset(
+
+                    "Recall",
+
+                    cleanResults.map(
+
+                        row => percent(row.recall)
+
+                    ),
+
+                    "#0d9488"
+
+                ),
+
+                barDataset(
+
+                    "F1-Score",
+
+                    cleanResults.map(
+
+                        row => percent(row.f1_score)
+
+                    ),
+
+                    "#7c3aed"
+
+                )
+
+            ],
+
+            chartOptions("Performance (%)", 100)
+
+        );
+
+
+        // AUROC
+
+        createChart(
+
+            "aurocChart",
+
+            "bar",
+
+            modelNames,
+
+            [
+
+                barDataset(
+
+                    "AUROC",
+
+                    cleanResults.map(
+
+                        row => number(row.auroc)
+
+                    ),
+
+                    modelColors
+
+                )
+
+            ],
+
+            chartOptions("AUROC", 1)
+
+        );
+
+
+        // SENSITIVITY AND SPECIFICITY
+
+        createChart(
+
+            "sensitivityChart",
+
+            "bar",
+
+            modelNames,
+
+            [
+
+                barDataset(
+
+                    "Sensitivity",
+
+                    cleanResults.map(
+
+                        row => percent(row.recall)
+
+                    ),
+
+                    "#0d9488"
+
+                ),
+
+                barDataset(
+
+                    "Specificity",
+
+                    cleanResults.map(
+
+                        row => percent(row.specificity)
+
+                    ),
+
+                    "#2563eb"
+
+                )
+
+            ],
+
+            chartOptions("Performance (%)", 100)
+
+        );
+
+
+        // ECE
+
+        createChart(
+
+            "eceChart",
+
+            "bar",
+
+            modelNames,
+
+            [
+
+                barDataset(
+
+                    "Expected Calibration Error",
+
+                    cleanResults.map(
+
+                        row => percent(row.ece_15_bins)
+
+                    ),
+
+                    modelColors
+
+                )
+
+            ],
+
+            chartOptions("ECE (%)")
+
+        );
+
+
+        // BRIER SCORE
+
+        createChart(
+
+            "brierChart",
+
+            "bar",
+
+            modelNames,
+
+            [
+
+                barDataset(
+
+                    "Brier Score",
+
+                    cleanResults.map(
+
+                        row => number(row.brier_score)
+
+                    ),
+
+                    modelColors
+
+                )
+
+            ],
+
+            chartOptions("Brier Score")
+
+        );
+
+
+        // FRAMEWORK COVERAGE DATA
+
+        function frameworkValues(
+
+            frameworkName,
+
+            target,
+
+            metric
+
+        ) {
+
+            return modelNames.map(function (model) {
+
+                const row = frameworkResults.find(
+
+                    item =>
+
+                        sameModel(item, model)
+
+                        && String(item.framework).toLowerCase()
+
+                            === frameworkName.toLowerCase()
+
+                        && Math.abs(getCoverage(item) - target) < 0.01
+
+                );
+
+
+                if (!row) {
+
+                    return null;
+
+                }
+
+
+                return metric === "average_set_size"
+
+                    ? number(row[metric])
+
+                    : percent(row[metric]);
+
+            });
+
+        }
+
+
+        // FRAMEWORK COVERAGE CHARTS
+
+        [90, 95].forEach(function (target) {
+
+            const targetLine = {
+
+                ...lineDataset(
+
+                    "Target Coverage",
+
+                    modelNames.map(() => target),
+
+                    "#dc2626"
+
+                ),
+
+                type: "line",
+
+                borderDash: [6, 5],
+
+                pointRadius: 0
+
+            };
+
+
+            createChart(
+
+                target === 90
+
+                    ? "coverage90Chart"
+
+                    : "coverage95Chart",
+
+                "bar",
+
+                modelNames,
+
+                [
+
+                    barDataset(
+
+                        "MAPIE",
+
+                        frameworkValues(
+
+                            "MAPIE",
+
+                            target,
+
+                            "empirical_coverage"
+
+                        ),
+
+                        "#2563eb"
+
+                    ),
+
+                    barDataset(
+
+                        "TorchCP",
+
+                        frameworkValues(
+
+                            "TorchCP",
+
+                            target,
+
+                            "empirical_coverage"
+
+                        ),
+
+                        "#0d9488"
+
+                    ),
+
+                    targetLine
+
+                ],
+
+                chartOptions("Empirical Coverage (%)", 100)
+
+            );
+
+        });
+
+
+        // COVERAGE LINE GRAPH
+
+        createChart(
+
+            "coverageLineChart",
+
+            "line",
+
+            modelNames,
+
+            [
+
+                lineDataset(
+
+                    "MAPIE 90%",
+
+                    frameworkValues(
+
+                        "MAPIE",
+
+                        90,
+
+                        "empirical_coverage"
+
+                    ),
+
+                    "#2563eb"
+
+                ),
+
+                {
+
+                    ...lineDataset(
+
+                        "TorchCP 90%",
+
+                        frameworkValues(
+
+                            "TorchCP",
+
+                            90,
+
+                            "empirical_coverage"
+
+                        ),
+
+                        "#0d9488"
+
+                    ),
+
+                    borderDash: [6, 4]
+
+                },
+
+                lineDataset(
+
+                    "MAPIE 95%",
+
+                    frameworkValues(
+
+                        "MAPIE",
+
+                        95,
+
+                        "empirical_coverage"
+
+                    ),
+
+                    "#7c3aed"
+
+                ),
+
+                {
+
+                    ...lineDataset(
+
+                        "TorchCP 95%",
+
+                        frameworkValues(
+
+                            "TorchCP",
+
+                            95,
+
+                            "empirical_coverage"
+
+                        ),
+
+                        "#ea580c"
+
+                    ),
+
+                    borderDash: [6, 4]
+
+                }
+
+            ],
+
+            chartOptions("Empirical Coverage (%)", 100)
+
+        );
+
+
+        // PREDICTION SET SIZE
+
+        createChart(
+
+            "setSizeChart",
+
+            "bar",
+
+            modelNames,
+
+            [
+
+                barDataset(
+
+                    "MAPIE 90%",
+
+                    frameworkValues(
+
+                        "MAPIE",
+
+                        90,
+
+                        "average_set_size"
+
+                    ),
+
+                    "#2563eb"
+
+                ),
+
+                barDataset(
+
+                    "TorchCP 90%",
+
+                    frameworkValues(
+
+                        "TorchCP",
+
+                        90,
+
+                        "average_set_size"
+
+                    ),
+
+                    "#0d9488"
+
+                ),
+
+                barDataset(
+
+                    "MAPIE 95%",
+
+                    frameworkValues(
+
+                        "MAPIE",
+
+                        95,
+
+                        "average_set_size"
+
+                    ),
+
+                    "#7c3aed"
+
+                ),
+
+                barDataset(
+
+                    "TorchCP 95%",
+
+                    frameworkValues(
+
+                        "TorchCP",
+
+                        95,
+
+                        "average_set_size"
+
+                    ),
+
+                    "#ea580c"
+
+                )
+
+            ],
+
+            chartOptions("Average Set Size", 2)
+
+        );
+
+
+        // CLEAN VS CORRUPTED ACCURACY
+
+        createChart(
+
+            "robustnessChart",
+
+            "bar",
+
+            modelNames,
+
+            [
+
+                barDataset(
+
+                    "Clean Accuracy",
+
+                    robustnessResults.map(row => row.clean),
+
+                    "#2563eb"
+
+                ),
+
+                barDataset(
+
+                    "Mean Corrupted Accuracy",
+
+                    robustnessResults.map(row => row.corrupted),
+
+                    "#0d9488"
+
+                ),
+
+                barDataset(
+
+                    "Mean Severe Accuracy",
+
+                    robustnessResults.map(row => row.severe),
+
+                    "#ea580c"
+
+                )
+
+            ],
+
+            chartOptions("Accuracy (%)", 100)
+
+        );
+
+
+        // ACCURACY DEGRADATION
+
+        createChart(
+
+            "degradationChart",
+
+            "line",
+
+            modelNames,
+
+            [
+
+                lineDataset(
+
+                    "Mean Accuracy Drop",
+
+                    robustnessResults.map(row => row.meanDrop),
+
+                    "#2563eb"
+
+                ),
+
+                lineDataset(
+
+                    "Severe Accuracy Drop",
+
+                    robustnessResults.map(row => row.severeDrop),
+
+                    "#ea580c"
+
+                )
+
+            ],
+
+            chartOptions("Accuracy Drop (Percentage Points)")
+
+        );
+
+
+        // CORRUPTION LINE GRAPHS
+
+        const corruptionConfig = [
+
+            {
+
+                key: "gaussian_noise",
+
+                chart: "noisePerformanceChart"
+
+            },
+
+            {
+
+                key: "gaussian_blur",
+
+                chart: "blurPerformanceChart"
+
+            },
+
+            {
+
+                key: "brightness",
+
+                chart: "brightnessPerformanceChart"
+
+            },
+
+            {
+
+                key: "contrast",
+
+                chart: "contrastPerformanceChart"
+
+            }
+
+        ];
+
+
+        corruptionConfig.forEach(function (config) {
+
+            const datasets = modelNames.map(
+
+                function (model, index) {
+
+                    const clean = cleanResults.find(
+
+                        row => sameModel(row, model)
+
+                    );
+
+
+                    const values = [
+
+                        clean ? percent(clean.accuracy) : null
+
+                    ];
+
+
+                    for (
+
+                        let severity = 1;
+
+                        severity <= 3;
+
+                        severity++
+
+                    ) {
+
+                        const row = allClassificationResults.find(
+
+                            item =>
+
+                                sameModel(item, model)
+
+                                && item.corruption === config.key
+
+                                && Number(item.severity) === severity
+
+                        );
+
+
+                        values.push(
+
+                            row ? percent(row.accuracy) : null
+
+                        );
+
+                    }
+
+
+                    return lineDataset(
+
+                        model,
+
+                        values,
+
+                        modelColors[index % 4]
+
+                    );
+
+                }
+
+            );
+
+
+            createChart(
+
+                config.chart,
+
+                "line",
+
+                ["Clean", "Mild", "Moderate", "Severe"],
+
+                datasets,
+
+                chartOptions("Classification Accuracy (%)", 100)
+
+            );
+
+        });
+
+
+        // CONFORMAL COVERAGE UNDER CORRUPTION
+
+        [90, 95].forEach(function (target) {
+
+            const datasets = modelNames.map(
+
+                function (model, index) {
+
+                    const values = [0, 1, 2, 3].map(
+
+                        function (severity) {
+
+                            const rows = allConformalResults.filter(
+
+                                row =>
+
+                                    sameModel(row, model)
+
+                                    && normalizeName(row.method)
+
+                                        === "randomizedaps"
+
+                                    && Math.abs(
+
+                                        getCoverage(row) - target
+
+                                    ) < 0.01
+
+                                    && Number(row.severity) === severity
+
+                            );
+
+
+                            return average(
+
+                                rows.map(
+
+                                    row => percent(
+
+                                        row.empirical_coverage
+
+                                    )
+
+                                )
+
+                            );
+
+                        }
+
+                    );
+
+
+                    return lineDataset(
+
+                        model,
+
+                        values,
+
+                        modelColors[index % 4]
+
+                    );
+
+                }
+
+            );
+
+
+            datasets.push({
+
+                ...lineDataset(
+
+                    "Target Coverage",
+
+                    [target, target, target, target],
+
+                    "#dc2626"
+
+                ),
+
+                borderDash: [6, 5],
+
+                pointRadius: 0
+
+            });
+
+
+            createChart(
+
+                target === 90
+
+                    ? "corruptedCoverage90Chart"
+
+                    : "corruptedCoverage95Chart",
+
+                "line",
+
+                ["Clean", "Mild", "Moderate", "Severe"],
+
+                datasets,
+
+                chartOptions("Empirical Coverage (%)", 100)
+
+            );
+
+        });
+
+
+        // CONSENSUS DISTRIBUTION
+
+        createChart(
+
+            "consensusDistributionChart",
+
+            "doughnut",
+
+            ["Unanimous", "Majority", "Tie"],
+
+            [
+
+                {
+
+                    data: [
+
+                        number(consensusSummary.unanimous_count),
+
+                        number(consensusSummary.majority_count),
+
+                        number(consensusSummary.tie_count)
+
+                    ],
+
+                    backgroundColor: [
+
+                        "#0d9488",
+
+                        "#2563eb",
+
+                        "#ea580c"
+
+                    ],
+
+                    borderWidth: 3,
+
+                    borderColor: "#ffffff"
+
+                }
+
+            ],
+
+            {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                cutout: "65%",
+
+                plugins: {
+
+                    legend: {
+
+                        position: "bottom"
+
+                    }
+
+                }
+
+            }
+
+        );
+
+
+        // CONSENSUS ACCURACY
+
+        createChart(
+
+            "consensusAccuracyChart",
+
+            "bar",
+
+            [...modelNames, "Soft Voting"],
+
+            [
+
+                barDataset(
+
+                    "Test Accuracy",
+
+                    [
+
+                        ...cleanResults.map(
+
+                            row => percent(row.accuracy)
+
+                        ),
+
+                        number(
+
+                            consensusSummary.soft_voting_accuracy
+
+                        )
+
+                    ],
+
+                    [
+
+                        ...modelColors,
+
+                        "#0891b2"
+
+                    ]
+
+                )
+
+            ],
+
+            chartOptions("Accuracy (%)", 100)
+
+        );
+
+    } else {
+
+        console.warn(
+
+            "Chart.js is unavailable. Research tables and static graphs remain available."
+
+        );
+
+    }
+
+</script>
+
+{% endblock %}

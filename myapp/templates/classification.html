@@ -1,0 +1,2710 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Image Classification | MedVision AI{% endblock %}
+
+{% block page_title %}Medical Image Classification{% endblock %}
+
+{% block extra_css %}
+
+<style>
+
+    /* HERO SECTION */
+
+    .classification-hero {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(120deg, #081b30, #164e63, #0d9488);
+        padding: 40px;
+        border-radius: 23px;
+        color: white;
+        margin-bottom: 28px;
+        min-height: 240px;
+        display: flex;
+        align-items: center;
+    }
+
+    .classification-hero-content {
+        position: relative;
+        z-index: 2;
+        max-width: 75%;
+    }
+
+    .classification-hero h1 {
+        font-size: clamp(26px, 3vw, 39px);
+        font-weight: 800;
+        letter-spacing: -1px;
+        margin: 15px 0;
+    }
+
+    .classification-hero p {
+        color: #cbd5e1;
+        font-size: 14px;
+        line-height: 1.9;
+        max-width: 650px;
+    }
+
+    .hero-label {
+        display: inline-block;
+        padding: 8px 15px;
+        background: #ffffff15;
+        border: 1px solid #ffffff25;
+        border-radius: 30px;
+        font-size: 11px;
+        letter-spacing: 1.5px;
+        color: #99f6e4;
+    }
+
+    .hero-decoration {
+        position: absolute;
+        right: 50px;
+        font-size: 130px;
+        color: #99f6e4;
+        opacity: 0.65;
+        animation: floatIcon 4s ease-in-out infinite;
+    }
+
+    @keyframes floatIcon {
+
+        0%, 100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-12px);
+        }
+
+    }
+
+    /* MODEL INFORMATION */
+
+    .model-strip {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 17px;
+        margin-bottom: 28px;
+    }
+
+    .model-strip-card {
+        background: white;
+        padding: 20px;
+        border-radius: 15px;
+        border: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        transition: 0.3s;
+    }
+
+    .model-strip-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 25px #0f172a12;
+    }
+
+    .model-strip-icon {
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--soft);
+        color: var(--accent);
+        border-radius: 12px;
+        font-size: 19px;
+    }
+
+    .model-strip-card h4 {
+        font-size: 13px;
+        margin-bottom: 6px;
+    }
+
+    .model-strip-card p {
+        color: #64748b;
+        font-size: 11px;
+    }
+
+    /* SHARED IMAGE SECTION */
+
+    .analysis-layout {
+        display: grid;
+        grid-template-columns: 1fr 1.2fr;
+        gap: 24px;
+        margin-bottom: 25px;
+    }
+
+    .analysis-layout .card {
+        margin-bottom: 0;
+    }
+
+    .xray-viewer {
+        min-height: 340px;
+        background: radial-gradient(
+            ellipse at center,
+            #1e293b,
+            #050b14
+        );
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+        padding: 35px 20px;
+    }
+
+    .xray-viewer img {
+        max-width: 100%;
+        max-height: 350px;
+        object-fit: contain;
+        cursor: zoom-in;
+        border-radius: 6px;
+    }
+
+    .viewer-label {
+        position: absolute;
+        top: 13px;
+        left: 13px;
+        color: #99f6e4;
+        background: #ffffff12;
+        padding: 7px 10px;
+        border-radius: 5px;
+        font-size: 10px;
+        letter-spacing: 1px;
+    }
+
+    .viewer-toolbar {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 15px;
+    }
+
+    .image-filename {
+        margin-top: 16px;
+        padding: 13px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 12px;
+        color: #475569;
+        overflow-wrap: anywhere;
+    }
+
+    .image-filename i {
+        color: #0d9488;
+        margin-right: 7px;
+    }
+
+    .analysis-ready {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: #ecfdf5;
+        color: #047857;
+        border: 1px solid #a7f3d0;
+        border-radius: 30px;
+        padding: 8px 13px;
+        font-size: 11px;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    .analysis-icon {
+        width: 75px;
+        height: 75px;
+        background: linear-gradient(135deg, #ccfbf1, #dbeafe);
+        color: #0d9488;
+        border-radius: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        margin-bottom: 20px;
+    }
+
+    .analysis-details h2 {
+        font-size: 25px;
+        letter-spacing: -0.7px;
+        margin-bottom: 14px;
+    }
+
+    .analysis-details > p {
+        font-size: 13px;
+        color: #64748b;
+        line-height: 1.9;
+        margin-bottom: 20px;
+    }
+
+    .analysis-feature {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding: 12px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        margin-bottom: 10px;
+    }
+
+    .analysis-feature i {
+        color: #0d9488;
+        width: 22px;
+        text-align: center;
+        font-size: 17px;
+    }
+
+    .analysis-feature span {
+        font-size: 12px;
+        color: #334155;
+        font-weight: 500;
+    }
+
+    .analyze-button {
+        width: 100%;
+        padding: 16px;
+        margin-top: 18px;
+        font-size: 14px;
+    }
+
+    .completed-message {
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        color: #047857;
+        padding: 18px;
+        border-radius: 12px;
+        font-size: 13px;
+        line-height: 1.8;
+        margin-top: 20px;
+    }
+
+    .completed-message i {
+        margin-right: 7px;
+    }
+
+    /* EMPTY WORKSPACE */
+
+    .no-image-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 22px;
+        padding: 55px 25px;
+        text-align: center;
+        margin-bottom: 28px;
+    }
+
+    .no-image-icon {
+        width: 100px;
+        height: 100px;
+        background: #ccfbf1;
+        color: #0d9488;
+        border-radius: 27px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 42px;
+        margin: 0 auto 25px;
+    }
+
+    .no-image-card h2 {
+        font-size: 25px;
+        margin-bottom: 13px;
+    }
+
+    .no-image-card p {
+        max-width: 550px;
+        margin: 0 auto 25px;
+        font-size: 14px;
+        line-height: 1.9;
+        color: #64748b;
+    }
+
+    /* SECTION HEADINGS */
+
+    .result-heading {
+        margin: 32px 0 22px;
+        scroll-margin-top: 100px;
+    }
+
+    .result-heading h2 {
+        font-size: 23px;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+    }
+
+    .result-heading p {
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.8;
+        margin-top: 8px;
+    }
+
+    /* PRIMARY PREDICTION */
+
+    .primary-result {
+        background: linear-gradient(120deg, #0b192e, #164e63);
+        color: white;
+        padding: 30px;
+        border-radius: 20px;
+        margin-bottom: 25px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        align-items: center;
+    }
+
+    .primary-label {
+        color: #99f6e4;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        margin-bottom: 15px;
+    }
+
+    .primary-result h2 {
+        font-size: 34px;
+        margin: 15px 0;
+        overflow-wrap: anywhere;
+    }
+
+    .primary-result p {
+        font-size: 13px;
+        color: #cbd5e1;
+        line-height: 1.8;
+    }
+
+    .primary-confidence {
+        font-size: 38px;
+        font-weight: 800;
+        color: #5eead4;
+        margin: 15px 0;
+    }
+
+    .primary-probability {
+        background: #ffffff0c;
+        border: 1px solid #ffffff20;
+        padding: 23px;
+        border-radius: 15px;
+    }
+
+    .probability-label {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        margin-top: 15px;
+        margin-bottom: 9px;
+    }
+
+    .primary-probability .progress-track {
+        background: #ffffff20;
+    }
+
+    /* INDIVIDUAL MODEL RESULTS */
+
+    .prediction-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 20px;
+        margin-bottom: 25px;
+    }
+
+    .prediction-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-top: 4px solid var(--model-color);
+        padding: 22px;
+        border-radius: 17px;
+        box-shadow: 0 5px 20px #0f172a07;
+        transition: 0.3s;
+    }
+
+    .prediction-card:hover {
+        transform: translateY(-4px);
+    }
+
+    .prediction-card h3 {
+        font-size: 16px;
+        margin-bottom: 15px;
+    }
+
+    .prediction-card .prediction-label {
+        font-size: 11px;
+        color: #64748b;
+        margin: 16px 0 8px;
+    }
+
+    .prediction-confidence {
+        font-size: 30px;
+        font-weight: 800;
+        color: var(--model-color);
+        margin-bottom: 15px;
+    }
+
+    .prediction-card .probability-label {
+        font-size: 11px;
+        color: #475569;
+    }
+
+    .prediction-card .progress-track {
+        height: 8px;
+    }
+
+    .normal-fill {
+        background: #0d9488;
+    }
+
+    .pneumonia-fill {
+        background: #e11d48;
+    }
+
+    /* CONSENSUS CARDS */
+
+    .consensus-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        padding: 23px;
+        border-radius: 17px;
+        margin-bottom: 24px;
+    }
+
+    .consensus-card i {
+        font-size: 24px;
+        color: #0d9488;
+        margin-bottom: 16px;
+    }
+
+    .consensus-card p {
+        color: #64748b;
+        font-size: 12px;
+        margin-bottom: 12px;
+    }
+
+    .consensus-card h2 {
+        font-size: 26px;
+        overflow-wrap: anywhere;
+    }
+
+    .consensus-card small {
+        display: block;
+        color: #64748b;
+        font-size: 11px;
+        line-height: 1.7;
+        margin-top: 10px;
+    }
+
+    /* AGREEMENT MATRIX */
+
+    .agreement-table {
+        min-width: 500px;
+        border-collapse: separate;
+        border-spacing: 7px;
+    }
+
+    .agreement-table th {
+        text-align: center;
+        border-radius: 8px;
+        font-size: 11px;
+        white-space: normal;
+    }
+
+    .agreement-table td {
+        text-align: center;
+        font-weight: 700;
+        border: none;
+        border-radius: 8px;
+        padding: 23px 12px;
+    }
+
+    .agreement-yes {
+        background: #ccfbf1;
+        color: #0f766e;
+    }
+
+    .agreement-no {
+        background: #ffe4e6;
+        color: #be123c;
+    }
+
+    .agreement-legend {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 20px;
+        margin-top: 20px;
+        font-size: 12px;
+        color: #64748b;
+    }
+
+    .legend-color {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        margin-right: 5px;
+    }
+
+    /* PROCESS EXPLANATION */
+
+    .process-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 17px;
+    }
+
+    .process-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 22px;
+        text-align: center;
+    }
+
+    .process-number {
+        width: 35px;
+        height: 35px;
+        background: #0d9488;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 17px;
+        font-weight: 700;
+        font-size: 13px;
+    }
+
+    .process-card i {
+        font-size: 30px;
+        color: #0d9488;
+        margin-bottom: 15px;
+    }
+
+    .process-card h4 {
+        font-size: 14px;
+        margin-bottom: 10px;
+    }
+
+    .process-card p {
+        font-size: 12px;
+        color: #64748b;
+        line-height: 1.8;
+    }
+
+    /* RELATED MODULES */
+
+    .related-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 17px;
+    }
+
+    .related-card {
+        padding: 23px;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        border-radius: 15px;
+        transition: 0.3s;
+    }
+
+    .related-card:hover {
+        border-color: #0d9488;
+        background: #f0fdfa;
+        transform: translateY(-4px);
+    }
+
+    .related-card > i {
+        font-size: 27px;
+        color: #0d9488;
+        margin-bottom: 15px;
+    }
+
+    .related-card h3 {
+        font-size: 15px;
+        margin-bottom: 10px;
+    }
+
+    .related-card p {
+        font-size: 12px;
+        line-height: 1.8;
+        color: #64748b;
+        margin-bottom: 15px;
+    }
+
+    .related-card span {
+        font-size: 12px;
+        font-weight: 700;
+        color: #0d9488;
+    }
+
+    /* RESPONSIVE DESIGN */
+
+    @media (max-width: 1250px) {
+
+        .model-strip,
+        .prediction-grid,
+        .process-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+    }
+
+    @media (max-width: 800px) {
+
+        .analysis-layout,
+        .primary-result,
+        .related-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .hero-decoration {
+            opacity: 0.15;
+            right: 20px;
+        }
+
+        .classification-hero-content {
+            max-width: 100%;
+        }
+
+    }
+
+    @media (max-width: 550px) {
+
+        .classification-hero {
+            padding: 25px;
+        }
+
+        .model-strip,
+        .prediction-grid,
+        .process-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .primary-result {
+            padding: 22px;
+        }
+
+        .primary-result h2 {
+            font-size: 27px;
+        }
+
+        .xray-viewer {
+            min-height: 260px;
+        }
+
+        .analysis-details h2 {
+            font-size: 22px;
+        }
+
+        .no-image-card {
+            padding: 35px 20px;
+        }
+
+    }
+
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+
+<!-- HERO SECTION -->
+
+<section class="classification-hero">
+
+    <div class="classification-hero-content">
+
+        <span class="hero-label">
+
+            <i class="fa-solid fa-brain"></i>
+
+            MULTI-MODEL INTELLIGENCE
+
+        </span>
+
+        <h1>Medical Image Classification</h1>
+
+        <p>
+
+            Analyze the selected chest X-ray using four trained
+            medical AI classification models. Compare prediction
+            probabilities, confidence scores and model agreement
+            within a unified research framework.
+
+        </p>
+
+    </div>
+
+    <i class="fa-solid fa-x-ray hero-decoration"
+       aria-hidden="true"></i>
+
+</section>
+
+
+<!-- AVAILABLE MODELS -->
+
+<div class="model-strip">
+
+    <div class="model-strip-card">
+
+        <div class="model-strip-icon"
+             style="--soft:#ccfbf1;--accent:#0d9488;">
+
+            <i class="fa-solid fa-eye"></i>
+
+        </div>
+
+        <div>
+
+            <h4>BioMedCLIP</h4>
+
+            <p>Vision-Language Model</p>
+
+        </div>
+
+    </div>
+
+
+    <div class="model-strip-card">
+
+        <div class="model-strip-icon"
+             style="--soft:#dbeafe;--accent:#2563eb;">
+
+            <i class="fa-solid fa-lungs"></i>
+
+        </div>
+
+        <div>
+
+            <h4>Matched MedCLIP</h4>
+
+            <p>Primary Model</p>
+
+        </div>
+
+    </div>
+
+
+    <div class="model-strip-card">
+
+        <div class="model-strip-icon"
+             style="--soft:#ffedd5;--accent:#ea580c;">
+
+            <i class="fa-solid fa-layer-group"></i>
+
+        </div>
+
+        <div>
+
+            <h4>ResNet50</h4>
+
+            <p>Residual Network</p>
+
+        </div>
+
+    </div>
+
+
+    <div class="model-strip-card">
+
+        <div class="model-strip-icon"
+             style="--soft:#ede9fe;--accent:#7c3aed;">
+
+            <i class="fa-solid fa-network-wired"></i>
+
+        </div>
+
+        <div>
+
+            <h4>DenseNet121</h4>
+
+            <p>Dense Neural Network</p>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- CHECK SHARED IMAGE -->
+
+{% if has_image %}
+
+
+<!-- SHARED X-RAY AND ANALYSIS SECTION -->
+
+<div class="analysis-layout">
+
+
+    <!-- SHARED X-RAY PREVIEW -->
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-x-ray"></i>
+
+            Current Chest X-ray
+
+        </div>
+
+        <div class="xray-viewer">
+
+            <span class="viewer-label">
+
+                RADIOGRAPH VIEWER
+
+            </span>
+
+            <img src="{{ image_preview }}"
+                 alt="Current selected chest X-ray"
+                 onclick="openImage(this.src)">
+
+        </div>
+
+        <div class="image-filename">
+
+            <i class="fa-solid fa-file-image"></i>
+
+            {{ image_name }}
+
+        </div>
+
+        <div class="viewer-toolbar">
+
+            <button type="button"
+                    class="btn btn-secondary"
+                    onclick="openImage(document.getElementById('sharedXrayImage').src)">
+
+                <i class="fa-solid fa-expand"></i>
+
+                Full Screen
+
+            </button>
+
+            <a href="{% url 'home' %}#upload-section"
+               class="btn btn-secondary">
+
+                <i class="fa-solid fa-rotate"></i>
+
+                Change X-ray
+
+            </a>
+
+        </div>
+
+        <img src="{{ image_preview }}"
+             id="sharedXrayImage"
+             alt=""
+             hidden>
+
+    </div>
+
+
+    <!-- CLASSIFICATION ACTION -->
+
+    <div class="card analysis-details">
+
+        <span class="analysis-ready">
+
+            <i class="fa-solid fa-circle-check"></i>
+
+            Shared X-ray Ready
+
+        </span>
+
+        <div class="analysis-icon">
+
+            <i class="fa-solid fa-brain"></i>
+
+        </div>
+
+        <h2>Multi-Model Classification</h2>
+
+        <p>
+
+            Your chest X-ray has been automatically loaded
+            from the dashboard. You do not need to upload
+            the image again.
+
+            Analyze the same image using all four trained
+            classification models.
+
+        </p>
+
+        <div class="analysis-feature">
+
+            <i class="fa-solid fa-brain"></i>
+
+            <span>Four trained medical classification models</span>
+
+        </div>
+
+        <div class="analysis-feature">
+
+            <i class="fa-solid fa-chart-column"></i>
+
+            <span>Normal and Pneumonia probability comparison</span>
+
+        </div>
+
+        <div class="analysis-feature">
+
+            <i class="fa-solid fa-handshake"></i>
+
+            <span>Multi-model consensus and agreement analysis</span>
+
+        </div>
+
+        <div class="analysis-feature">
+
+            <i class="fa-solid fa-database"></i>
+
+            <span>Reuse classification results in conformal prediction</span>
+
+        </div>
+
+
+        {% if analysis_completed %}
+
+            <div class="completed-message">
+
+                <i class="fa-solid fa-circle-check"></i>
+
+                <strong>Classification Completed</strong>
+
+                <p style="margin-top:7px;">
+
+                    Saved classification results for the current
+                    X-ray are displayed below.
+
+                </p>
+
+            </div>
+
+            <a href="#results"
+               class="btn btn-primary analyze-button">
+
+                <i class="fa-solid fa-chart-line"></i>
+
+                View Classification Results
+
+            </a>
+
+        {% else %}
+
+            <form action="{% url 'classification_post' %}"
+                  method="post"
+                  class="ai-form"
+                  data-loading-title="Medical Image Classification"
+                  data-loading-message="Analyzing the selected chest X-ray using BioMedCLIP, Matched MedCLIP, ResNet50 and DenseNet121. CPU processing may take several minutes.">
+
+                {% csrf_token %}
+
+                <button type="submit"
+                        class="btn btn-primary analyze-button">
+
+                    <i class="fa-solid fa-microchip"></i>
+
+                    Run Classification
+
+                </button>
+
+            </form>
+
+        {% endif %}
+
+
+        <div class="alert alert-info"
+             style="margin-top:20px;margin-bottom:0;">
+
+            <i class="fa-solid fa-circle-info"></i>
+
+            <div>
+
+                All four models are executed sequentially
+                to reduce memory usage during CPU-based
+                inference.
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+{% else %}
+
+
+<!-- NO IMAGE AVAILABLE -->
+
+<div class="no-image-card">
+
+    <div class="no-image-icon">
+
+        <i class="fa-solid fa-x-ray"></i>
+
+    </div>
+
+    <h2>No X-ray Selected</h2>
+
+    <p>
+
+        Please upload a chest X-ray from the main dashboard
+        before running classification. The selected image
+        will automatically become available across all
+        medical AI analysis modules.
+
+    </p>
+
+    <a href="{% url 'home' %}#upload-section"
+       class="btn btn-primary">
+
+        <i class="fa-solid fa-cloud-arrow-up"></i>
+
+        Go to Dashboard and Upload X-ray
+
+    </a>
+
+</div>
+
+
+{% endif %}
+
+
+<!-- CLASSIFICATION RESULTS -->
+
+{% if has_image and analysis_completed %}
+
+
+<!-- PRIMARY CLASSIFICATION RESULT -->
+
+<div class="result-heading" id="results">
+
+    <h2>Classification Results</h2>
+
+    <p>
+
+        Experimental predictions for {{ image_name }}
+
+    </p>
+
+</div>
+
+
+<div class="primary-result">
+
+    <div>
+
+        <div class="primary-label">
+
+            <i class="fa-solid fa-star"></i>
+
+            PRIMARY CLASSIFICATION MODEL
+
+        </div>
+
+        <p>Matched MedCLIP</p>
+
+        <h2>
+
+            {{ primary_prediction.predicted_class }}
+
+        </h2>
+
+        <div class="primary-confidence">
+
+            {{ primary_prediction.confidence|floatformat:2 }}%
+
+        </div>
+
+        <p>
+
+            Predicted-class probability from the
+            primary classification model.
+
+        </p>
+
+    </div>
+
+
+    <div class="primary-probability">
+
+        <h3 style="font-size:16px;margin-bottom:20px;">
+
+            Class Probability Distribution
+
+        </h3>
+
+
+        <div class="probability-label">
+
+            <span>Normal</span>
+
+            <strong>
+
+                {{ primary_prediction.normal_probability|floatformat:2 }}%
+
+            </strong>
+
+        </div>
+
+        <div class="progress-track">
+
+            <div class="progress-fill normal-fill"
+                 style="width:{{ primary_prediction.normal_probability|floatformat:'2u' }}%;">
+
+            </div>
+
+        </div>
+
+
+        <div class="probability-label">
+
+            <span>Pneumonia</span>
+
+            <strong>
+
+                {{ primary_prediction.pneumonia_probability|floatformat:2 }}%
+
+            </strong>
+
+        </div>
+
+        <div class="progress-track">
+
+            <div class="progress-fill pneumonia-fill"
+                 style="width:{{ primary_prediction.pneumonia_probability|floatformat:'2u' }}%;">
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- INDIVIDUAL MODEL PREDICTIONS -->
+
+<div class="result-heading">
+
+    <h2>Individual Model Predictions</h2>
+
+    <p>
+
+        Comparison of the four classification models
+        for the same selected X-ray.
+
+    </p>
+
+</div>
+
+
+<div class="prediction-grid">
+
+    {% for model in models %}
+
+    <div class="prediction-card"
+         style="--model-color:{% cycle '#0d9488' '#2563eb' '#ea580c' '#7c3aed' %};">
+
+        <h3>{{ model.model }}</h3>
+
+
+        {% if model.original.predicted_class == 'NORMAL' %}
+
+            <span class="badge badge-normal">
+
+                NORMAL
+
+            </span>
+
+        {% else %}
+
+            <span class="badge badge-pneumonia">
+
+                PNEUMONIA
+
+            </span>
+
+        {% endif %}
+
+
+        <p class="prediction-label">
+
+            Prediction Confidence
+
+        </p>
+
+        <div class="prediction-confidence">
+
+            {{ model.original.confidence|floatformat:2 }}%
+
+        </div>
+
+
+        <div class="probability-label">
+
+            <span>Normal</span>
+
+            <strong>
+
+                {{ model.original.normal_probability|floatformat:2 }}%
+
+            </strong>
+
+        </div>
+
+        <div class="progress-track">
+
+            <div class="progress-fill normal-fill"
+                 style="width:{{ model.original.normal_probability|floatformat:'2u' }}%;">
+
+            </div>
+
+        </div>
+
+
+        <div class="probability-label">
+
+            <span>Pneumonia</span>
+
+            <strong>
+
+                {{ model.original.pneumonia_probability|floatformat:2 }}%
+
+            </strong>
+
+        </div>
+
+        <div class="progress-track">
+
+            <div class="progress-fill pneumonia-fill"
+                 style="width:{{ model.original.pneumonia_probability|floatformat:'2u' }}%;">
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+
+<!-- CLASSIFICATION COMPARISON TABLE -->
+
+<div class="card">
+
+    <div class="card-title">
+
+        <i class="fa-solid fa-table"></i>
+
+        Detailed Classification Comparison
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Model</th>
+
+                    <th>Predicted Class</th>
+
+                    <th>Confidence</th>
+
+                    <th>Normal Probability</th>
+
+                    <th>Pneumonia Probability</th>
+
+                    <th>Checkpoint Epoch</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for model in models %}
+
+                <tr>
+
+                    <td>
+
+                        <strong>{{ model.model }}</strong>
+
+                    </td>
+
+                    <td>
+
+                        {% if model.original.predicted_class == 'NORMAL' %}
+
+                            <span class="badge badge-normal">
+
+                                NORMAL
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge badge-pneumonia">
+
+                                PNEUMONIA
+
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {{ model.original.confidence|floatformat:2 }}%
+
+                    </td>
+
+                    <td>
+
+                        {{ model.original.normal_probability|floatformat:2 }}%
+
+                    </td>
+
+                    <td>
+
+                        {{ model.original.pneumonia_probability|floatformat:2 }}%
+
+                    </td>
+
+                    <td>
+
+                        {{ model.checkpoint_epoch }}
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<!-- CLASSIFICATION GRAPHS -->
+
+<div class="result-heading">
+
+    <h2>Graphical Prediction Analysis</h2>
+
+    <p>
+
+        Interactive comparison of model probabilities
+        and predicted-class confidence.
+
+    </p>
+
+</div>
+
+
+<div class="grid-2">
+
+
+    <!-- PROBABILITY BAR CHART -->
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-chart-column"></i>
+
+            Class Probability Comparison
+
+        </div>
+
+        <div class="chart-container">
+
+            <canvas id="probabilityChart"></canvas>
+
+        </div>
+
+    </div>
+
+
+    <!-- CONFIDENCE LINE GRAPH -->
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-chart-line"></i>
+
+            Model Confidence Comparison
+
+        </div>
+
+        <div class="chart-container">
+
+            <canvas id="confidenceChart"></canvas>
+
+        </div>
+
+    </div>
+
+
+    <!-- CLASS PROBABILITY LINE GRAPH -->
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-chart-line"></i>
+
+            Class Probability Trends
+
+        </div>
+
+        <div class="chart-container">
+
+            <canvas id="classTrendChart"></canvas>
+
+        </div>
+
+    </div>
+
+
+    <!-- PRIMARY MODEL DOUGHNUT CHART -->
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-chart-pie"></i>
+
+            Primary Model Distribution
+
+        </div>
+
+        <div class="chart-container">
+
+            <canvas id="primaryChart"></canvas>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- MODEL CONSENSUS -->
+
+<div class="result-heading">
+
+    <h2>Model Consensus Analysis</h2>
+
+    <p>
+
+        Agreement between the four classification
+        model outputs.
+
+    </p>
+
+</div>
+
+
+<div class="grid-4">
+
+    <div class="consensus-card">
+
+        <i class="fa-solid fa-handshake"></i>
+
+        <p>Model Agreement</p>
+
+        <h2>
+
+            {{ consensus.agreement_percentage|floatformat:2 }}%
+
+        </h2>
+
+        <small>
+
+            Percentage of models supporting
+            the most frequently predicted class.
+
+        </small>
+
+    </div>
+
+
+    <div class="consensus-card">
+
+        <i class="fa-solid fa-diagram-project"></i>
+
+        <p>Consensus Type</p>
+
+        <h2>
+
+            {{ consensus.consensus_type|title }}
+
+        </h2>
+
+        <small>
+
+            Unanimous, majority or tied prediction.
+
+        </small>
+
+    </div>
+
+
+    <div class="consensus-card">
+
+        <i class="fa-solid fa-check-to-slot"></i>
+
+        <p>Majority Voting</p>
+
+        <h2 style="font-size:22px;">
+
+            {{ consensus.majority_prediction }}
+
+        </h2>
+
+        <small>
+
+            Based on the predicted class of each model.
+
+        </small>
+
+    </div>
+
+
+    <div class="consensus-card">
+
+        <i class="fa-solid fa-scale-balanced"></i>
+
+        <p>Soft Voting</p>
+
+        <h2 style="font-size:22px;">
+
+            {{ consensus.soft_voting_prediction }}
+
+        </h2>
+
+        <small>
+
+            Based on average class probabilities.
+
+        </small>
+
+    </div>
+
+</div>
+
+
+<!-- CONSENSUS GRAPHS -->
+
+<div class="grid-2">
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-chart-pie"></i>
+
+            Model Voting Distribution
+
+        </div>
+
+        <div class="chart-container">
+
+            <canvas id="votingChart"></canvas>
+
+        </div>
+
+    </div>
+
+
+    <div class="card">
+
+        <div class="card-title">
+
+            <i class="fa-solid fa-chart-column"></i>
+
+            Mean Class Probabilities
+
+        </div>
+
+        <div class="chart-container">
+
+            <canvas id="softVotingChart"></canvas>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- AGREEMENT MATRIX -->
+
+<div class="card">
+
+    <div class="card-title">
+
+        <i class="fa-solid fa-border-all"></i>
+
+        Pairwise Model Agreement Matrix
+
+    </div>
+
+    <p style="color:#64748b;font-size:13px;line-height:1.8;margin-bottom:20px;">
+
+        This matrix compares the predicted classes of
+        each model pair for the selected image.
+
+        A value of 100% indicates matching predicted
+        classes, while 0% indicates different predicted
+        classes.
+
+    </p>
+
+    <div class="table-responsive">
+
+        <table class="agreement-table"
+               id="agreementTable">
+
+        </table>
+
+    </div>
+
+    <div class="agreement-legend">
+
+        <span>
+
+            <span class="legend-color"
+                  style="background:#99f6e4;"></span>
+
+            Matching Prediction
+
+        </span>
+
+        <span>
+
+            <span class="legend-color"
+                  style="background:#fecdd3;"></span>
+
+            Different Prediction
+
+        </span>
+
+    </div>
+
+</div>
+
+
+<!-- CONSENSUS INTERPRETATION -->
+
+{% if consensus.majority_prediction == 'UNDECIDED' %}
+
+<div class="alert alert-warning">
+
+    <i class="fa-solid fa-triangle-exclamation"></i>
+
+    <div>
+
+        <strong>Model disagreement detected.</strong>
+
+        The models are equally divided between the
+        two classes. Majority voting cannot select
+        a unique prediction. Soft voting remains
+        a supplementary research result.
+
+    </div>
+
+</div>
+
+{% else %}
+
+<div class="alert alert-info">
+
+    <i class="fa-solid fa-circle-info"></i>
+
+    <div>
+
+        <strong>Consensus interpretation:</strong>
+
+        {{ consensus.normal_votes }} out of 4 models
+        predicted Normal, while
+        {{ consensus.pneumonia_votes }} out of 4 models
+        predicted Pneumonia.
+
+        Agreement between models does not guarantee
+        that the predicted class is correct.
+
+    </div>
+
+</div>
+
+{% endif %}
+
+
+<!-- JSON DATA FOR CHARTS -->
+
+{{ models|json_script:"modelPredictionData" }}
+
+{{ consensus|json_script:"consensusPredictionData" }}
+
+{{ primary_prediction|json_script:"primaryPredictionData" }}
+
+
+{% endif %}
+
+
+<!-- RELATED ANALYSIS MODULES -->
+
+{% if has_image %}
+
+<div class="result-heading">
+
+    <h2>Continue Research Analysis</h2>
+
+    <p>
+
+        Continue analyzing the same selected X-ray.
+        No additional image upload is required.
+
+    </p>
+
+</div>
+
+
+<div class="card">
+
+    <div class="related-grid">
+
+
+        <!-- CONFORMAL PREDICTION -->
+
+        <a href="{% url 'conformal' %}"
+           class="related-card">
+
+            <i class="fa-solid fa-shield-halved"></i>
+
+            <h3>Conformal Prediction</h3>
+
+            <p>
+
+                Estimate prediction uncertainty using
+                MAPIE, TorchCP and Randomized APS
+                at 90% and 95% target coverage.
+
+            </p>
+
+            {% if analysis_status.conformal %}
+
+                <span>
+
+                    <i class="fa-solid fa-circle-check"></i>
+
+                    View Saved Results
+
+                </span>
+
+            {% else %}
+
+                <span>
+
+                    Explore Prediction Sets
+
+                    <i class="fa-solid fa-arrow-right"></i>
+
+                </span>
+
+            {% endif %}
+
+        </a>
+
+
+        <!-- REPORT RETRIEVAL -->
+
+        <a href="{% url 'retrieve_reports' %}"
+           class="related-card">
+
+            <i class="fa-solid fa-file-medical"></i>
+
+            <h3>Report Retrieval</h3>
+
+            <p>
+
+                Retrieve the five most similar reference
+                medical reports using the trained
+                BioMedCLIP retrieval framework.
+
+            </p>
+
+            {% if analysis_status.retrieval %}
+
+                <span>
+
+                    <i class="fa-solid fa-circle-check"></i>
+
+                    View Saved Reports
+
+                </span>
+
+            {% else %}
+
+                <span>
+
+                    Retrieve Reports
+
+                    <i class="fa-solid fa-arrow-right"></i>
+
+                </span>
+
+            {% endif %}
+
+        </a>
+
+
+        <!-- ROBUSTNESS -->
+
+        <a href="{% url 'robustness' %}"
+           class="related-card">
+
+            <i class="fa-solid fa-layer-group"></i>
+
+            <h3>Corruption Robustness</h3>
+
+            <p>
+
+                Evaluate prediction stability under
+                Gaussian noise, blur, reduced brightness
+                and reduced contrast.
+
+            </p>
+
+            {% if analysis_status.robustness %}
+
+                <span>
+
+                    <i class="fa-solid fa-circle-check"></i>
+
+                    View Saved Analysis
+
+                </span>
+
+            {% else %}
+
+                <span>
+
+                    Test Model Robustness
+
+                    <i class="fa-solid fa-arrow-right"></i>
+
+                </span>
+
+            {% endif %}
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+
+<!-- HOW CLASSIFICATION WORKS -->
+
+<div class="result-heading">
+
+    <h2>How Classification Works</h2>
+
+    <p>
+
+        Medical image processing and prediction workflow.
+
+    </p>
+
+</div>
+
+
+<div class="card">
+
+    <div class="process-grid">
+
+
+        <div class="process-card">
+
+            <div class="process-number">1</div>
+
+            <i class="fa-solid fa-x-ray"></i>
+
+            <h4>Shared Image</h4>
+
+            <p>
+
+                Load the validated chest radiograph
+                previously uploaded on the dashboard.
+
+            </p>
+
+        </div>
+
+
+        <div class="process-card">
+
+            <div class="process-number">2</div>
+
+            <i class="fa-solid fa-brain"></i>
+
+            <h4>Feature Extraction</h4>
+
+            <p>
+
+                Each pretrained encoder extracts
+                numerical features from the image.
+
+            </p>
+
+        </div>
+
+
+        <div class="process-card">
+
+            <div class="process-number">3</div>
+
+            <i class="fa-solid fa-microchip"></i>
+
+            <h4>Classification</h4>
+
+            <p>
+
+                Trained neural network classification
+                heads calculate Normal and Pneumonia
+                probabilities.
+
+            </p>
+
+        </div>
+
+
+        <div class="process-card">
+
+            <div class="process-number">4</div>
+
+            <i class="fa-solid fa-chart-line"></i>
+
+            <h4>Model Comparison</h4>
+
+            <p>
+
+                Compare predictions, probabilities,
+                confidence and consensus. Save results
+                for the current X-ray.
+
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- RESEARCH DISCLAIMER -->
+
+<div class="alert alert-warning">
+
+    <i class="fa-solid fa-triangle-exclamation"></i>
+
+    <div>
+
+        <strong>Research Use Only</strong>
+
+        <p>
+
+            This classification system is an academic
+            research prototype. Model probabilities are
+            not clinically validated diagnostic
+            probabilities. A Normal prediction does not
+            rule out disease, and a Pneumonia prediction
+            does not establish a medical diagnosis.
+
+        </p>
+
+    </div>
+
+</div>
+
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+<script>
+
+(function () {
+
+    // ==========================================
+    // READ DJANGO RESULT DATA
+    // ==========================================
+
+    const predictions = getChartData(
+        "modelPredictionData"
+    );
+
+    const consensusResult = getChartData(
+        "consensusPredictionData"
+    );
+
+    const primaryResult = getChartData(
+        "primaryPredictionData"
+    );
+
+
+    // ==========================================
+    // COMMON CHART OPTIONS
+    // ==========================================
+
+    function percentageChartOptions() {
+
+        return {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            plugins: {
+
+                legend: {
+
+                    position: "bottom"
+
+                },
+
+                tooltip: {
+
+                    callbacks: {
+
+                        label: function (context) {
+
+                            return context.dataset.label +
+                                ": " +
+                                Number(context.raw).toFixed(2) +
+                                "%";
+
+                        }
+
+                    }
+
+                }
+
+            },
+
+            scales: {
+
+                y: {
+
+                    beginAtZero: true,
+
+                    max: 100,
+
+                    ticks: {
+
+                        callback: value => value + "%"
+
+                    }
+
+                },
+
+                x: {
+
+                    grid: {
+
+                        display: false
+
+                    }
+
+                }
+
+            }
+
+        };
+
+    }
+
+
+    // ==========================================
+    // SAFE CHART CREATION
+    // ==========================================
+
+    function createChart(id, configuration) {
+
+        const canvas = document.getElementById(id);
+
+        if (canvas && typeof Chart !== "undefined") {
+
+            new Chart(canvas, configuration);
+
+        }
+
+    }
+
+
+    // ==========================================
+    // MODEL PREDICTION CHARTS
+    // ==========================================
+
+    if (Array.isArray(predictions) && predictions.length > 0) {
+
+        const labels = predictions.map(
+
+            model => model.model
+
+        );
+
+        const normal = predictions.map(
+
+            model => Number(
+                model.original.normal_probability
+            )
+
+        );
+
+        const pneumonia = predictions.map(
+
+            model => Number(
+                model.original.pneumonia_probability
+            )
+
+        );
+
+        const confidence = predictions.map(
+
+            model => Number(
+                model.original.confidence
+            )
+
+        );
+
+
+        // CHART 1: CLASS PROBABILITY COMPARISON
+
+        createChart("probabilityChart", {
+
+            type: "bar",
+
+            data: {
+
+                labels: labels,
+
+                datasets: [
+
+                    {
+
+                        label: "Normal",
+
+                        data: normal,
+
+                        backgroundColor: "#0d9488",
+
+                        borderRadius: 7
+
+                    },
+
+                    {
+
+                        label: "Pneumonia",
+
+                        data: pneumonia,
+
+                        backgroundColor: "#e11d48",
+
+                        borderRadius: 7
+
+                    }
+
+                ]
+
+            },
+
+            options: percentageChartOptions()
+
+        });
+
+
+        // CHART 2: MODEL CONFIDENCE COMPARISON
+
+        createChart("confidenceChart", {
+
+            type: "line",
+
+            data: {
+
+                labels: labels,
+
+                datasets: [
+
+                    {
+
+                        label: "Prediction Confidence",
+
+                        data: confidence,
+
+                        borderColor: "#2563eb",
+
+                        backgroundColor: "#2563eb15",
+
+                        pointBackgroundColor: "#2563eb",
+
+                        pointRadius: 6,
+
+                        pointHoverRadius: 9,
+
+                        borderWidth: 3,
+
+                        fill: true,
+
+                        tension: 0
+
+                    }
+
+                ]
+
+            },
+
+            options: percentageChartOptions()
+
+        });
+
+
+        // CHART 3: CLASS PROBABILITY TRENDS
+
+        createChart("classTrendChart", {
+
+            type: "line",
+
+            data: {
+
+                labels: labels,
+
+                datasets: [
+
+                    {
+
+                        label: "Normal Probability",
+
+                        data: normal,
+
+                        borderColor: "#0d9488",
+
+                        backgroundColor: "#0d9488",
+
+                        pointRadius: 5,
+
+                        borderWidth: 3,
+
+                        tension: 0
+
+                    },
+
+                    {
+
+                        label: "Pneumonia Probability",
+
+                        data: pneumonia,
+
+                        borderColor: "#e11d48",
+
+                        backgroundColor: "#e11d48",
+
+                        pointRadius: 5,
+
+                        borderWidth: 3,
+
+                        tension: 0
+
+                    }
+
+                ]
+
+            },
+
+            options: percentageChartOptions()
+
+        });
+
+    }
+
+
+    // ==========================================
+    // CHART 4: PRIMARY MODEL DISTRIBUTION
+    // ==========================================
+
+    if (primaryResult) {
+
+        createChart("primaryChart", {
+
+            type: "doughnut",
+
+            data: {
+
+                labels: [
+
+                    "Normal",
+
+                    "Pneumonia"
+
+                ],
+
+                datasets: [
+
+                    {
+
+                        data: [
+
+                            Number(
+                                primaryResult.normal_probability
+                            ),
+
+                            Number(
+                                primaryResult.pneumonia_probability
+                            )
+
+                        ],
+
+                        backgroundColor: [
+
+                            "#0d9488",
+
+                            "#e11d48"
+
+                        ],
+
+                        borderColor: "#ffffff",
+
+                        borderWidth: 4,
+
+                        hoverOffset: 12
+
+                    }
+
+                ]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                cutout: "68%",
+
+                plugins: {
+
+                    legend: {
+
+                        position: "bottom"
+
+                    },
+
+                    tooltip: {
+
+                        callbacks: {
+
+                            label: function (context) {
+
+                                return context.label +
+                                    ": " +
+                                    Number(context.raw).toFixed(2) +
+                                    "%";
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+
+    // ==========================================
+    // CONSENSUS CHARTS
+    // ==========================================
+
+    if (consensusResult) {
+
+
+        // CHART 5: MODEL VOTING DISTRIBUTION
+
+        createChart("votingChart", {
+
+            type: "doughnut",
+
+            data: {
+
+                labels: [
+
+                    "Normal Votes",
+
+                    "Pneumonia Votes"
+
+                ],
+
+                datasets: [
+
+                    {
+
+                        data: [
+
+                            Number(consensusResult.normal_votes),
+
+                            Number(consensusResult.pneumonia_votes)
+
+                        ],
+
+                        backgroundColor: [
+
+                            "#0d9488",
+
+                            "#e11d48"
+
+                        ],
+
+                        borderColor: "#ffffff",
+
+                        borderWidth: 4,
+
+                        hoverOffset: 12
+
+                    }
+
+                ]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                cutout: "68%",
+
+                plugins: {
+
+                    legend: {
+
+                        position: "bottom"
+
+                    },
+
+                    tooltip: {
+
+                        callbacks: {
+
+                            label: function (context) {
+
+                                return context.label +
+                                    ": " +
+                                    context.raw +
+                                    " of 4 models";
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+
+        // CHART 6: MEAN CLASS PROBABILITIES
+
+        createChart("softVotingChart", {
+
+            type: "bar",
+
+            data: {
+
+                labels: [
+
+                    "Normal",
+
+                    "Pneumonia"
+
+                ],
+
+                datasets: [
+
+                    {
+
+                        label: "Mean Probability",
+
+                        data: [
+
+                            Number(
+                                consensusResult.mean_normal_probability
+                            ),
+
+                            Number(
+                                consensusResult.mean_pneumonia_probability
+                            )
+
+                        ],
+
+                        backgroundColor: [
+
+                            "#0d9488",
+
+                            "#e11d48"
+
+                        ],
+
+                        borderRadius: 9,
+
+                        maxBarThickness: 100
+
+                    }
+
+                ]
+
+            },
+
+            options: percentageChartOptions()
+
+        });
+
+    }
+
+
+    // ==========================================
+    // PAIRWISE MODEL AGREEMENT MATRIX
+    // ==========================================
+
+    if (Array.isArray(predictions) && consensusResult) {
+
+        const table = document.getElementById(
+            "agreementTable"
+        );
+
+        const matrix = consensusResult.pairwise_agreement;
+
+        if (table && Array.isArray(matrix)) {
+
+            const names = predictions.map(
+
+                model => model.model
+
+            );
+
+            const thead = document.createElement("thead");
+
+            const headerRow = document.createElement("tr");
+
+            const firstHeader = document.createElement("th");
+
+            firstHeader.textContent = "Model";
+
+            headerRow.appendChild(firstHeader);
+
+
+            names.forEach(function (name) {
+
+                const th = document.createElement("th");
+
+                th.textContent = name;
+
+                headerRow.appendChild(th);
+
+            });
+
+
+            thead.appendChild(headerRow);
+
+            table.appendChild(thead);
+
+
+            const tbody = document.createElement("tbody");
+
+
+            matrix.forEach(function (values, rowIndex) {
+
+                const row = document.createElement("tr");
+
+                const modelName = document.createElement("th");
+
+                modelName.textContent = names[rowIndex];
+
+                row.appendChild(modelName);
+
+
+                values.forEach(function (value) {
+
+                    const cell = document.createElement("td");
+
+                    cell.textContent = value + "%";
+
+
+                    if (Number(value) === 100) {
+
+                        cell.className = "agreement-yes";
+
+                    } else {
+
+                        cell.className = "agreement-no";
+
+                    }
+
+
+                    row.appendChild(cell);
+
+                });
+
+
+                tbody.appendChild(row);
+
+            });
+
+
+            table.appendChild(tbody);
+
+        }
+
+    }
+
+})();
+
+</script>
+
+{% endblock %}
